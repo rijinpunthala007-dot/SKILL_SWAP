@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { X, Award, CheckCircle, XCircle, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { X, Award, CheckCircle2, XCircle, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { quizzesApi } from '../../services/api.service';
 import { toast } from 'react-hot-toast';
 
@@ -15,7 +15,12 @@ export function QuizModal({ skillName, isOpen, onClose }: QuizModalProps) {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [quizFinished, setQuizFinished] = useState(false);
-  const [result, setResult] = useState<{ passed: boolean; score: number; totalQuestions: number; pointsAwarded: number } | null>(null);
+  const [result, setResult] = useState<{
+    passed: boolean;
+    score: number;
+    totalQuestions: number;
+    pointsAwarded: number;
+  } | null>(null);
 
   const { data: quizData, isLoading, error } = useQuery({
     queryKey: ['quiz', skillName],
@@ -29,10 +34,10 @@ export function QuizModal({ skillName, isOpen, onClose }: QuizModalProps) {
       setResult(res.data.data);
       setQuizFinished(true);
       if (res.data.data.passed) {
-        toast.success(`You passed the quiz! Verified badge unlocked! 🏅`);
+        toast.success('Quiz passed. Verified badge unlocked.');
         qc.invalidateQueries({ queryKey: ['profile', 'me'] });
       } else {
-        toast.error(`You didn't pass this time. Keep learning!`);
+        toast.error('Score below pass threshold. Review and try again.');
       }
     },
     onError: () => {
@@ -79,16 +84,22 @@ export function QuizModal({ skillName, isOpen, onClose }: QuizModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
-      <div className="glass-card w-full max-w-lg p-6 relative flex flex-col max-h-[90vh] shadow-2xl border-white/10">
-        
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-500/45 backdrop-blur-sm">
+      <div className="glass-card rounded-2xl w-[92vw] max-w-lg p-4 sm:p-6 relative flex flex-col max-h-[90dvh] shadow-dropdown border-neutral-75">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-white/10">
-          <div className="flex items-center gap-2">
-            <Award className="w-5 h-5 text-brand-400" />
-            <h3 className="font-bold text-white text-lg">{skillName} Skill Quiz</h3>
+        <div className="flex items-center justify-between pb-4 border-b border-neutral-75">
+          <div className="flex items-center gap-2.5">
+            <Award className="w-5 h-5 text-[#16302B]" />
+            <h3 className="font-heading font-semibold text-neutral-500 text-lg">
+              {skillName} Skill Quiz
+            </h3>
           </div>
-          <button onClick={onClose} className="text-white/40 hover:text-white transition-colors">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close quiz modal"
+            className="text-neutral-200 hover:text-neutral-400 transition-colors duration-150"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -97,81 +108,98 @@ export function QuizModal({ skillName, isOpen, onClose }: QuizModalProps) {
         <div className="flex-1 overflow-y-auto py-6">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 text-brand-400 animate-spin mb-3" />
-              <p className="text-white/50 text-sm">Loading quiz questions...</p>
+              <Loader2 className="w-8 h-8 text-[#16302B] animate-spin mb-3" />
+              <p className="text-neutral-300 text-sm">Loading quiz questions...</p>
             </div>
           ) : error ? (
             <div className="text-center py-12">
-              <XCircle className="w-10 h-10 text-red-400 mx-auto mb-3" />
-              <p className="text-white/60 text-sm">Failed to load quiz</p>
+              <XCircle className="w-10 h-10 text-error-300 mx-auto mb-3" />
+              <p className="text-neutral-300 text-sm">Failed to load quiz</p>
             </div>
           ) : quizFinished && result ? (
-            // Quiz Results Step
             <div className="text-center py-4 space-y-4">
               {result.passed ? (
                 <div className="space-y-3">
-                  <CheckCircle className="w-16 h-16 text-emerald-400 mx-auto animate-bounce" />
-                  <h4 className="text-xl font-bold text-white">Congratulations! You Passed! 🎉</h4>
-                  <p className="text-white/60 text-sm">
-                    You scored <strong className="text-white">{result.score}</strong> out of {result.totalQuestions}.
+                  <CheckCircle2 className="w-12 h-12 text-success-300 mx-auto" />
+                  <h4 className="font-heading text-xl font-bold text-neutral-500">Quiz passed</h4>
+                  <p className="text-neutral-300 text-sm">
+                    You scored{' '}
+                    <strong className="font-mono tabular-nums text-neutral-500">
+                      {result.score}
+                    </strong>{' '}
+                    out of{' '}
+                    <span className="font-mono tabular-nums">{result.totalQuestions}</span>.
                   </p>
-                  <p className="text-emerald-300 font-medium text-sm">
-                    +{result.pointsAwarded} XP awarded! Verified badge unlocked! 🏆
+                  <p className="font-mono tabular-nums text-success-400 font-medium text-sm">
+                    +{result.pointsAwarded} XP awarded · Verified badge added
                   </p>
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <XCircle className="w-16 h-16 text-red-400 mx-auto" />
-                  <h4 className="text-xl font-bold text-white">Quiz Not Passed</h4>
-                  <p className="text-white/60 text-sm">
-                    You scored <strong className="text-white">{result.score}</strong> out of {result.totalQuestions}.
-                    You need {quiz?.passThreshold} correct answers to pass.
+                  <XCircle className="w-12 h-12 text-error-300 mx-auto" />
+                  <h4 className="font-heading text-xl font-bold text-neutral-500">
+                    Quiz not passed
+                  </h4>
+                  <p className="text-neutral-300 text-sm">
+                    You scored{' '}
+                    <strong className="font-mono tabular-nums text-neutral-500">
+                      {result.score}
+                    </strong>{' '}
+                    out of{' '}
+                    <span className="font-mono tabular-nums">{result.totalQuestions}</span>. You
+                    need <span className="font-mono tabular-nums">{quiz?.passThreshold}</span>{' '}
+                    correct answers to pass.
                   </p>
-                  <button onClick={handleReset} className="btn-secondary text-sm mt-2">
-                    Try Again
+                  <button type="button" onClick={handleReset} className="btn-secondary text-sm mt-2">
+                    Try again
                   </button>
                 </div>
               )}
             </div>
           ) : quiz ? (
-            // Active Quiz Question Step
-            <div className="space-y-5">
-              {/* Progress bar */}
+            <div className="space-y-4">
               <div>
-                <div className="flex justify-between text-xs text-white/40 mb-1.5 font-medium">
-                  <span>Question {currentIdx + 1} of {totalQuestions}</span>
-                  <span>{Math.round(((currentIdx) / totalQuestions) * 100)}% Complete</span>
+                <div className="flex justify-between text-xs text-neutral-200 mb-2 font-medium font-mono tabular-nums">
+                  <span>
+                    Question {currentIdx + 1} of {totalQuestions}
+                  </span>
+                  <span>{Math.round((currentIdx / totalQuestions) * 100)}% complete</span>
                 </div>
-                <div className="w-full bg-white/5 h-2 rounded-full overflow-hidden">
-                  <div 
-                    className="bg-brand-500 h-full transition-all duration-300"
+                <div className="w-full bg-neutral-50 border border-neutral-75 h-2 rounded-full overflow-hidden">
+                  <div
+                    className="bg-[#16302B] h-full rounded-full transition-all duration-150"
                     style={{ width: `${((currentIdx + 1) / totalQuestions) * 100}%` }}
                   />
                 </div>
               </div>
 
-              {/* Question Text */}
               <div className="py-2">
-                <h4 className="text-white font-semibold text-base leading-relaxed">
+                <h4 className="text-neutral-500 font-semibold text-base leading-relaxed">
                   {quiz.questions[currentIdx]?.questionText}
                 </h4>
               </div>
 
-              {/* Choices */}
               <div className="space-y-2.5">
                 {quiz.questions[currentIdx]?.choices.map((choice: string, idx: number) => {
                   const isSelected = answers[currentIdx] === idx;
                   return (
                     <button
+                      type="button"
                       key={idx}
                       onClick={() => handleSelectAnswer(idx)}
-                      className={`w-full text-left p-3.5 rounded-xl border text-sm transition-all duration-200 ${
-                        isSelected 
-                          ? 'bg-brand-500/20 border-brand-500 text-white font-medium shadow-md shadow-brand-900/10'
-                          : 'bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:border-white/20 hover:text-white'
+                      className={`w-full text-left p-3.5 rounded-xl border text-sm transition-colors duration-150 ${
+                        isSelected
+                          ? 'bg-[#EBF2EF] border-[#16302B] text-neutral-500 font-semibold ring-1 ring-[#16302B]/20'
+                          : 'bg-white border-neutral-75 text-neutral-300 hover:bg-neutral-50 hover:border-neutral-100 hover:text-neutral-400'
                       }`}
                     >
-                      <span className="inline-block w-6 h-6 rounded-lg bg-white/5 border border-white/10 text-center leading-5 mr-3 text-xs">
+                      <span
+                        className={`inline-block w-6 h-6 rounded-full border text-center leading-5 mr-3 text-xs font-mono font-semibold ${
+                          isSelected
+                            ? 'bg-[#16302B] border-[#16302B] text-white'
+                            : 'bg-neutral-50 border-neutral-75 text-neutral-400'
+                        }`}
+                      >
                         {String.fromCharCode(65 + idx)}
                       </span>
                       {choice}
@@ -185,28 +213,31 @@ export function QuizModal({ skillName, isOpen, onClose }: QuizModalProps) {
 
         {/* Footer */}
         {!quizFinished && quiz && (
-          <div className="flex items-center justify-between pt-4 border-t border-white/10 mt-auto">
+          <div className="flex items-center justify-between pt-4 border-t border-neutral-75 mt-auto">
             <button
+              type="button"
               onClick={handleBack}
               disabled={currentIdx === 0}
-              className="btn-secondary px-3 py-2 flex items-center gap-1 text-xs disabled:opacity-30"
+              className="btn-secondary px-4 py-2 flex items-center gap-1 text-xs disabled:opacity-30"
             >
               <ChevronLeft className="w-4 h-4" /> Back
             </button>
 
             {currentIdx === totalQuestions - 1 ? (
               <button
+                type="button"
                 onClick={handleSubmit}
                 disabled={submitMutation.isPending}
-                className="btn-primary px-4 py-2 text-xs flex items-center gap-1.5"
+                className="btn-primary px-5 py-2 text-xs flex items-center gap-1.5"
               >
-                {submitMutation.isPending ? 'Submitting...' : 'Submit Quiz'}
+                {submitMutation.isPending ? 'Submitting...' : 'Submit quiz'}
               </button>
             ) : (
               <button
+                type="button"
                 onClick={handleNext}
                 disabled={answers[currentIdx] === undefined}
-                className="btn-secondary px-3 py-2 flex items-center gap-1 text-xs disabled:opacity-50"
+                className="btn-secondary px-4 py-2 flex items-center gap-1 text-xs disabled:opacity-50"
               >
                 Next <ChevronRight className="w-4 h-4" />
               </button>
@@ -215,13 +246,12 @@ export function QuizModal({ skillName, isOpen, onClose }: QuizModalProps) {
         )}
 
         {quizFinished && (
-          <div className="flex justify-end pt-4 border-t border-white/10 mt-auto">
-            <button onClick={onClose} className="btn-primary px-4 py-2 text-xs">
+          <div className="flex justify-end pt-4 border-t border-neutral-75 mt-auto">
+            <button type="button" onClick={onClose} className="btn-primary px-5 py-2 text-xs">
               Done
             </button>
           </div>
         )}
-
       </div>
     </div>
   );

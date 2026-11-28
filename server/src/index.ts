@@ -17,6 +17,7 @@ import { connectRedis, disconnectRedis, pingRedis } from './config/redis';
 import { requestId } from './middleware/requestId';
 import { errorHandler } from './middleware/errorHandler';
 import { setupSocketServer } from './sockets/socketServer';
+import { startAttachmentCleanupScheduler } from './utils/cleanupExpiredAttachments';
 
 // Import side-effect: registers all internal event handlers
 import './events/internalEvents';
@@ -146,6 +147,7 @@ if (process.env.NODE_ENV !== 'test') {
 async function start(): Promise<void> {
   await connectDatabase();
   await connectRedis();
+  startAttachmentCleanupScheduler();
 
   httpServer.listen(env.PORT, () => {
     logger.info({ port: env.PORT, env: env.NODE_ENV }, `SkillSwap server started`);

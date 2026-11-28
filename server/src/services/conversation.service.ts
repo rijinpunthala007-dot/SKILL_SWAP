@@ -49,8 +49,24 @@ export class ConversationService {
       throw AppError.forbidden('Not a participant in this conversation');
     }
 
+    const normalizedAttachment = attachment
+      ? {
+          ...attachment,
+          expiresAt: attachment.expiresAt
+            ? new Date(attachment.expiresAt)
+            : new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
+          isExpired: false,
+        }
+      : undefined;
+
     // Persist to DB FIRST — socket emit is just a UI convenience
-    const message = await messageRepository.create({ conversationId, sender: senderId, content, attachment, type: type || 'text' });
+    const message = await messageRepository.create({
+      conversationId,
+      sender: senderId,
+      content,
+      attachment: normalizedAttachment,
+      type: type || 'text',
+    });
     const lastMessageText = attachment ? (content || `Attached a ${attachment.type}`) : content;
     await conversationRepository.updateLastMessage(conversationId, lastMessageText);
 

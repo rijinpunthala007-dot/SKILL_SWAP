@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { toast } from 'react-hot-toast';
-import { getSocket } from '../lib/socket';
+import { connectSocket, getSocket } from '../lib/socket';
+import { useAuthStore } from '../store/authStore';
 import type { Message } from '../types';
 
 interface UseSocketChatOptions {
@@ -11,6 +12,7 @@ interface UseSocketChatOptions {
   onMessagesRead: (userId: string) => void;
   lastSeenMessageId?: string;
   onBackfill?: (messages: Message[]) => void;
+  onMessageDeleted?: (data: { conversationId: string; messageId: string }) => void;
   onChallengeRequestReceived?: (data: any) => void;
   onChallengeDeclined?: (data: any) => void;
   onChallengeStart?: (data: any) => void;
@@ -27,6 +29,7 @@ export function useSocketChat({
   onMessagesRead,
   lastSeenMessageId,
   onBackfill,
+  onMessageDeleted,
   onChallengeRequestReceived,
   onChallengeDeclined,
   onChallengeStart,
@@ -41,12 +44,12 @@ export function useSocketChat({
   // Refs for all callbacks so socket listeners always call the latest version
   // without needing to re-register on every render (fixes stale closures).
   const cbRefs = useRef({
-    onMessageReceived, onTyping, onStopTyping, onMessagesRead, onBackfill,
+    onMessageReceived, onTyping, onStopTyping, onMessagesRead, onBackfill, onMessageDeleted,
     onChallengeRequestReceived, onChallengeDeclined, onChallengeStart,
     onChallengeQuestion, onChallengeRoundResult, onChallengeEnd,
   });
   cbRefs.current = {
-    onMessageReceived, onTyping, onStopTyping, onMessagesRead, onBackfill,
+    onMessageReceived, onTyping, onStopTyping, onMessagesRead, onBackfill, onMessageDeleted,
     onChallengeRequestReceived, onChallengeDeclined, onChallengeStart,
     onChallengeQuestion, onChallengeRoundResult, onChallengeEnd,
   };
@@ -54,9 +57,20 @@ export function useSocketChat({
   useEffect(() => {
     if (!socket) return;
 
-    socket.emit('join_conversation', { conversationId });
-    if (lastSeenMessageId) {
-      socket.emit('request_backfill', { conversationId, lastSeenMessageId });
+    const token = useAuthStore.getState().accessToken;
+    if (!socket.connected && token) {
+      connectSocket(token);
+    }
+
+    const joinRoom = () => {
+      socket.emit('join_conversation', { conversationId });
+      if (lastSeenMessageId) {
+        socket.emit('request_backfill', { conversationId, lastSeenMessageId });
+      }
+    };
+
+    if (socket.connected) {
+      joinRoom();
     }
 
     const handleMessage = (msg: Message) => cbRefs.current.onMessageReceived(msg);
@@ -64,6 +78,8 @@ export function useSocketChat({
     const handleStopTyping = ({ userId }: { userId: string }) => cbRefs.current.onStopTyping(userId);
     const handleMessagesRead = ({ userId }: { userId: string }) => cbRefs.current.onMessagesRead(userId);
     const handleBackfill = ({ messages }: { messages: Message[] }) => cbRefs.current.onBackfill?.(messages);
+    const handleMessageDeleted = (data: { conversationId: string; messageId: string }) =>
+      cbRefs.current.onMessageDeleted?.(data);
     const handleMessageError = ({ message: errMsg }: { message: string }) => toast.error(errMsg ?? 'Message failed to send');
     const handleConnectError = (err: Error) => toast.error(`Socket Error: ${err.message}`);
     const handleChallengeRequest = (data: any) => cbRefs.current.onChallengeRequestReceived?.(data);
@@ -73,11 +89,13 @@ export function useSocketChat({
     const handleChallengeRoundResult = (data: any) => cbRefs.current.onChallengeRoundResult?.(data);
     const handleChallengeEnd = (data: any) => cbRefs.current.onChallengeEnd?.(data);
 
+    socket.on('connect', joinRoom);
     socket.on('receive_message', handleMessage);
     socket.on('typing', handleTyping);
     socket.on('stop_typing', handleStopTyping);
     socket.on('messages_read', handleMessagesRead);
     socket.on('backfill_messages', handleBackfill);
+    socket.on('message_deleted', handleMessageDeleted);
     socket.on('message_error', handleMessageError);
     socket.on('connect_error', handleConnectError);
     socket.on('challenge_request_received', handleChallengeRequest);
@@ -88,11 +106,13 @@ export function useSocketChat({
     socket.on('challenge_end', handleChallengeEnd);
 
     return () => {
+      socket.off('connect', joinRoom);
       socket.off('receive_message', handleMessage);
       socket.off('typing', handleTyping);
       socket.off('stop_typing', handleStopTyping);
       socket.off('messages_read', handleMessagesRead);
       socket.off('backfill_messages', handleBackfill);
+      socket.off('message_deleted', handleMessageDeleted);
       socket.off('message_error', handleMessageError);
       socket.off('connect_error', handleConnectError);
       socket.off('challenge_request_received', handleChallengeRequest);
@@ -122,7 +142,23 @@ export function useSocketChat({
   const sendMessage = useCallback(
     (content: string, tempId: string, attachment?: any) => {
       if (!socket) return;
+      if (!socket.connected) {
+        const token = useAuthStore.getState().accessToken;
+        if (token) connectSocket(token);
+      }
       socket.emit('send_message', { conversationId, content, tempId, attachment });
+    },
+    [conversationId, socket]
+  );
+
+  const deleteMessage = useCallback(
+    (messageId: string) => {
+      if (!socket) return;
+      if (!socket.connected) {
+        const token = useAuthStore.getState().accessToken;
+        if (token) connectSocket(token);
+      }
+      socket.emit('delete_message', { conversationId, messageId });
     },
     [conversationId, socket]
   );
@@ -132,7 +168,7 @@ export function useSocketChat({
     socket.emit('mark_read', { conversationId });
   }, [conversationId, socket]);
 
-  return { sendMessage, sendTyping, markRead };
+  return { sendMessage, sendTyping, markRead, deleteMessage };
 }
 
 export function usePresence(userIds: string[]) {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import logoImg from '../../assets/logo.svg';
+import { SkillSwapLogo } from '../SkillSwapLogo';
 import {
   Home,
   Users,
@@ -20,13 +20,13 @@ import { requestsApi } from '../../services/api.service';
 import clsx from 'clsx';
 
 const navItems = [
-  { to: '/dashboard',   icon: Home,         label: 'Dashboard'    },
-  { to: '/discover',    icon: Users,        label: 'Discover'     },
-  { to: '/requests',    icon: Bell,         label: 'Requests'     },
-  { to: '/chats',       icon: MessageSquare,label: 'Messages'     },
-  { to: '/leaderboard', icon: Trophy,       label: 'Leaderboard'  },
-  { to: '/analytics',   icon: BarChart3,    label: 'Analytics'    },
-  { to: '/profile',     icon: User,         label: 'Profile'      },
+  { to: '/dashboard', icon: Home, label: 'Dashboard' },
+  { to: '/discover', icon: Users, label: 'Discover' },
+  { to: '/requests', icon: Bell, label: 'Requests' },
+  { to: '/chats', icon: MessageSquare, label: 'Messages' },
+  { to: '/leaderboard', icon: Trophy, label: 'Leaderboard' },
+  { to: '/analytics', icon: BarChart3, label: 'Analytics' },
+  { to: '/profile', icon: User, label: 'Profile' },
 ];
 
 interface AppShellProps {
@@ -48,60 +48,79 @@ export function AppShell({ children }: AppShellProps) {
     incomingData?.data?.data?.filter((r) => r.status === 'pending').length ?? 0;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-950">
-
-      {/* ── Mobile Top Header ────────────────────────── */}
-      <header className="md:hidden flex items-center justify-between px-4 py-3 fixed top-0 left-0 right-0 z-40 bg-slate-950/80 border-b border-white/5 backdrop-blur-md">
-        <div className="flex items-center gap-2">
-          <img src={logoImg} alt="SkillSwap" className="w-8 h-8 object-contain" />
-          <span className="text-base font-bold text-gradient">SkillSwap</span>
-        </div>
+    <div className="flex h-[100dvh] overflow-hidden bg-neutral-50 text-neutral-300 max-w-full">
+      {/* Mobile & Tablet Top Header */}
+      <header className="lg:hidden flex items-center justify-between px-4 py-3 fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-75">
+        <Link to="/dashboard">
+          <SkillSwapLogo size="sm" />
+        </Link>
         <button
+          type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="flex items-center gap-2 px-2 py-1 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 active:scale-95 transition-all"
+          className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-neutral-50 border border-neutral-75 hover:border-neutral-100 transition-colors duration-150"
         >
           {user?.avatar ? (
             <img src={user.avatar} alt={user.name} className="w-6 h-6 rounded-full object-cover" />
           ) : (
-            <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white bg-gradient-to-br from-indigo-500 to-purple-600">
+            <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white bg-[#16302B]">
               {user?.name?.[0]?.toUpperCase()}
             </div>
           )}
-          <span className="text-xs text-white/70 pr-1">{user?.name?.split(' ')[0]}</span>
+          <span className="text-xs font-medium text-neutral-400 pr-1">
+            {user?.name?.split(' ')[0]}
+          </span>
         </button>
       </header>
 
-      {/* ── Mobile Dropdown / Slide-out Menu ─────────── */}
+      {/* Mobile Dropdown / Slide-out Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-50 flex justify-end">
-          {/* Backdrop */}
-          <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
-          {/* Menu Panel */}
-          <div className="relative w-64 h-full bg-slate-900 border-l border-white/10 p-5 flex flex-col justify-between animate-fade-in shadow-2xl">
+        <div className="lg:hidden fixed inset-0 z-50 flex justify-end">
+          <div
+            className="absolute inset-0 bg-neutral-500/40 backdrop-blur-sm"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <div className="relative w-64 h-full bg-white border-l border-neutral-75 p-4 flex flex-col justify-between shadow-dropdown">
             <div>
-              <div className="flex items-center justify-between mb-8">
-                <span className="text-sm font-semibold text-white/50">Navigation</span>
-                <button onClick={() => setMobileMenuOpen(false)} className="text-white/40 hover:text-white p-1">
+              <div className="flex items-center justify-between mb-6 pb-3 border-b border-neutral-75">
+                <span className="font-heading text-sm font-semibold text-neutral-500">
+                  Navigation
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="text-neutral-200 hover:text-neutral-400 p-1 transition-colors duration-150"
+                >
                   <X className="w-5 h-5" />
                 </button>
               </div>
               <nav className="space-y-1">
                 {navItems.map(({ to, icon: Icon, label }) => {
-                  const isActive = location.pathname === to || location.pathname.startsWith(to + '/');
+                  const isActive =
+                    location.pathname === to || location.pathname.startsWith(to + '/');
                   return (
                     <Link
                       key={to}
                       to={to}
                       onClick={() => setMobileMenuOpen(false)}
                       className={clsx(
-                        isActive ? 'bg-indigo-600/15 text-indigo-400 border-r-2 border-indigo-500 font-semibold' : 'text-white/60 hover:bg-white/5',
-                        'flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition-all'
+                        isActive
+                          ? 'bg-[#16302B] text-white font-semibold shadow-sm'
+                          : 'text-[#4A544F] hover:bg-[#F5F4F0] hover:text-[#14231D]',
+                        'flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm transition-colors duration-150'
                       )}
                     >
-                      <Icon className="w-4 h-4" />
+                      <Icon className={clsx('w-4 h-4', isActive ? 'text-white' : 'text-[#4A544F]')} />
                       <span>{label}</span>
                       {label === 'Requests' && pendingCount > 0 && (
-                        <span className="ml-auto w-5 h-5 rounded-full text-white text-xs flex items-center justify-center font-bold bg-indigo-500">
+                        <span
+                          className={clsx(
+                            'ml-auto px-2 min-w-[20px] h-5 rounded-full font-mono tabular-nums text-xs flex items-center justify-center font-semibold',
+                            isActive
+                              ? 'bg-white text-[#16302B]'
+                              : 'bg-[#EBF2EF] text-[#16302B] border border-[#C2D6CE]'
+                          )}
+                        >
                           {pendingCount}
                         </span>
                       )}
@@ -112,11 +131,12 @@ export function AppShell({ children }: AppShellProps) {
             </div>
             <div>
               <button
+                type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   logout();
                 }}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 transition-all text-sm"
+                className="btn-danger w-full py-2.5 text-sm"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Sign out</span>
@@ -126,76 +146,79 @@ export function AppShell({ children }: AppShellProps) {
         </div>
       )}
 
-      {/* ── Desktop Sidebar ──────────────────────────── */}
-      <aside className="hidden md:flex flex-col w-64 flex-shrink-0"
-        style={{
-          background: 'rgba(7, 7, 20, 0.95)',
-          borderRight: '1px solid rgba(99,102,241,0.1)',
-          backdropFilter: 'blur(20px)',
-        }}
-      >
-        {/* Logo */}
-        <div className="flex items-center gap-3 px-5 py-5"
-          style={{ borderBottom: '1px solid rgba(99,102,241,0.08)' }}
-        >
-          <img src={logoImg} alt="SkillSwap" className="w-9 h-9 object-contain" />
-          <span className="text-base font-bold text-gradient">SkillSwap</span>
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex flex-col w-64 flex-shrink-0 bg-white border-r border-[#E5E4DF]">
+        <div className="px-5 py-4 border-b border-[#E5E4DF]">
+          <SkillSwapLogo showSubtext />
         </div>
 
-        {/* Nav */}
-        <nav className="flex-1 px-3 py-5 space-y-0.5 overflow-y-auto scrollbar-hide">
-          <p className="section-label px-3 mb-3">Menu</p>
+        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto scrollbar-hide">
+          <p className="section-label px-3.5 mb-2">Workspace</p>
           {navItems.map(({ to, icon: Icon, label }) => {
-            const isActive = location.pathname === to || location.pathname.startsWith(to + '/');
+            const isActive =
+              location.pathname === to || location.pathname.startsWith(to + '/');
             return (
               <Link
                 key={to}
                 to={to}
-                className={clsx(isActive ? 'nav-link-active' : 'nav-link', 'relative group')}
+                className={clsx(
+                  isActive
+                    ? 'bg-[#16302B] text-white font-semibold shadow-sm'
+                    : 'text-[#4A544F] hover:bg-[#F5F4F0] hover:text-[#14231D]',
+                  'flex items-center gap-3 px-3.5 py-2.5 rounded-full transition-colors duration-150 relative group'
+                )}
               >
-                <Icon className="w-4 h-4 flex-shrink-0" />
+                <Icon
+                  className={clsx(
+                    'w-4 h-4 flex-shrink-0',
+                    isActive ? 'text-white' : 'text-[#4A544F] group-hover:text-[#14231D]'
+                  )}
+                />
                 <span className="flex-1 text-sm">{label}</span>
 
                 {label === 'Requests' && pendingCount > 0 && (
-                  <span className="w-5 h-5 rounded-full text-white text-xs flex items-center justify-center font-bold flex-shrink-0"
-                    style={{ background: 'linear-gradient(135deg, #6366f1, #7c3aed)' }}
+                  <span
+                    className={clsx(
+                      'px-2 min-w-[20px] h-5 rounded-full font-mono tabular-nums text-xs flex items-center justify-center font-semibold flex-shrink-0',
+                      isActive
+                        ? 'bg-white text-[#16302B]'
+                        : 'bg-[#EBF2EF] text-[#16302B] border border-[#C2D6CE]'
+                    )}
                   >
                     {pendingCount > 9 ? '9+' : pendingCount}
                   </span>
                 )}
 
-                {isActive && (
-                  <ChevronRight className="w-3 h-3 text-brand-400 flex-shrink-0" />
-                )}
+                {isActive && <ChevronRight className="w-3.5 h-3.5 text-white flex-shrink-0" />}
               </Link>
             );
           })}
         </nav>
 
         {/* User footer */}
-        <div className="px-3 py-4" style={{ borderTop: '1px solid rgba(99,102,241,0.08)' }}>
-          <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl mb-1"
-            style={{ background: 'rgba(255,255,255,0.03)' }}
-          >
+        <div className="px-3 py-4 border-t border-[#E5E4DF]">
+          <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl mb-2 bg-[#F5F4F0] border border-[#E5E4DF]">
             {user?.avatar ? (
-              <img src={user.avatar} alt={user.name} className="w-8 h-8 avatar flex-shrink-0" />
+              <img
+                src={user.avatar}
+                alt={user.name}
+                className="w-8 h-8 rounded-full object-cover ring-2 ring-white flex-shrink-0"
+              />
             ) : (
-              <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0"
-                style={{ background: 'linear-gradient(135deg, #6366f1, #7c3aed)' }}
-              >
+              <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white bg-[#16302B] ring-2 ring-white flex-shrink-0">
                 {user?.name?.[0]?.toUpperCase()}
               </div>
             )}
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-white truncate">{user?.name}</p>
-              <p className="text-xs text-white/30 truncate">{user?.email}</p>
+              <p className="text-sm font-semibold text-[#14231D] truncate">{user?.name}</p>
+              <p className="text-xs text-[#757D78] truncate">{user?.email}</p>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={logout}
-            className="nav-link w-full text-red-400/70 hover:text-red-300 mt-0.5"
-            style={{ fontSize: '13px' }}
+            className="flex items-center gap-3 px-3.5 py-2 rounded-full w-full text-sm font-medium text-[#757D78] hover:bg-[#FFEBE6] hover:text-[#DE350B] transition-colors duration-150"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign out</span>
@@ -203,44 +226,42 @@ export function AppShell({ children }: AppShellProps) {
         </div>
       </aside>
 
-      {/* ── Mobile bottom nav ─────────────────────────── */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden flex"
-        style={{
-          background: 'rgba(7, 7, 20, 0.95)',
-          borderTop: '1px solid rgba(99,102,241,0.12)',
-          backdropFilter: 'blur(20px)',
-        }}
-      >
+      {/* Mobile & Tablet bottom nav */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 lg:hidden flex bg-white border-t border-neutral-75 pb-safe">
         {navItems.slice(0, 4).map(({ to, icon: Icon, label }) => {
-          const isActive = location.pathname === to || (location.pathname.startsWith(to + '/') && to !== '/dashboard');
+          const isActive =
+            location.pathname === to ||
+            (location.pathname.startsWith(to + '/') && to !== '/dashboard');
           return (
             <Link
               key={to}
               to={to}
-              className="flex-1 flex flex-col items-center py-2.5 gap-1 transition-colors duration-200"
-              style={{ color: isActive ? '#818cf8' : 'rgba(255,255,255,0.3)' }}
+              className={clsx(
+                'flex-1 flex flex-col items-center justify-center min-h-[44px] py-2 gap-1 transition-colors duration-150',
+                isActive ? 'text-[#16302B] font-semibold' : 'text-neutral-200 hover:text-neutral-400'
+              )}
             >
               <Icon className="w-5 h-5" />
-              <span className="text-[10px] font-medium">{label}</span>
+              <span className="text-xs font-medium">{label}</span>
             </Link>
           );
         })}
-        {/* Mobile Menu trigger */}
         <button
+          type="button"
           onClick={() => setMobileMenuOpen(true)}
-          className="flex-1 flex flex-col items-center py-2.5 gap-1 transition-colors duration-200"
-          style={{ color: mobileMenuOpen ? '#818cf8' : 'rgba(255,255,255,0.3)' }}
+          className={clsx(
+            'flex-1 flex flex-col items-center justify-center min-h-[44px] py-2 gap-1 transition-colors duration-150',
+            mobileMenuOpen ? 'text-[#16302B] font-semibold' : 'text-neutral-200 hover:text-neutral-400'
+          )}
         >
           <Menu className="w-5 h-5" />
-          <span className="text-[10px] font-medium">More</span>
+          <span className="text-xs font-medium">More</span>
         </button>
       </div>
 
-      {/* ── Main content ──────────────────────────────── */}
-      <main className="flex-1 flex flex-col overflow-hidden">
-        <div className="flex-1 overflow-y-auto pt-14 pb-16 md:pt-0 md:pb-0">
-          {children}
-        </div>
+      {/* Main content */}
+      <main className="flex-1 flex flex-col overflow-hidden min-w-0">
+        <div className="flex-1 overflow-y-auto pt-14 pb-16 lg:pt-0 lg:pb-0">{children}</div>
       </main>
     </div>
   );

@@ -193,6 +193,7 @@ export function setupSocketServer(httpServer: HttpServer): SocketServer {
       },
       content: msg.content,
       attachment: (msg as any).attachment,
+      isDeleted: Boolean((msg as any).isDeleted),
       readBy: msg.readBy.map((id) => id.toString()),
       createdAt: msg.createdAt,
       updatedAt: msg.updatedAt,
@@ -277,6 +278,48 @@ export function setupSocketServer(httpServer: HttpServer): SocketServer {
         } catch (error) {
           logger.error({ error, userId: s.userId }, 'Error sending message');
           socket.emit('message_error', { tempId: data.tempId, message: 'Failed to send message' });
+        }
+      }
+    );
+
+    // ── Delete Message ────────────────────────────────────────────────────────
+    socket.on(
+      'delete_message',
+      async (data: { conversationId: string; messageId: string }) => {
+        try {
+          const { conversationId, messageId } = data;
+          const isParticipant = await conversationRepository.isParticipant(
+            conversationId,
+            s.userId
+          );
+          if (!isParticipant) {
+            socket.emit('error', { code: 'FORBIDDEN', message: 'Not a participant' });
+            return;
+          }
+
+          const deleted = await messageRepository.softDeleteById(
+            conversationId,
+            messageId,
+            s.userId
+          );
+          if (!deleted) {
+            socket.emit('message_error', {
+              tempId: messageId,
+              message: 'Unable to delete message',
+            });
+            return;
+          }
+
+          io.to(`conv:${conversationId}`).emit('message_deleted', {
+            conversationId,
+            messageId,
+          });
+        } catch (error) {
+          logger.error({ error, userId: s.userId }, 'Error deleting message');
+          socket.emit('message_error', {
+            tempId: data.messageId,
+            message: 'Failed to delete message',
+          });
         }
       }
     );

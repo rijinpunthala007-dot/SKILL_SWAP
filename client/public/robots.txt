@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /login
+Allow: /register
+Disallow: /dashboard
+Disallow: /chats
+Disallow: /requests
+Disallow: /analytics
+Disallow: /profile
+
+Sitemap: https://skilll-swaapp.vercel.app/sitemap.xml

@@ -33,12 +33,13 @@ export function useAuth() {
     onSuccess: ({ data }) => {
       setAuth(data.data.user, data.data.accessToken);
       connectSocket(data.data.accessToken);
-      toast.success(`Welcome to SkillSwap, ${data.data.user.name}! 🎉`);
+      toast.success(`Account created. Welcome, ${data.data.user.name}.`);
       navigate('/dashboard');
     },
     onError: (error: unknown) => {
-      const msg = (error as { response?: { data?: { error?: { message?: string } } } })
-        ?.response?.data?.error?.message ?? 'Registration failed';
+      const msg =
+        (error as { response?: { data?: { error?: { message?: string } } } })
+          ?.response?.data?.error?.message ?? 'Registration failed';
       toast.error(msg);
     },
   });
@@ -48,12 +49,13 @@ export function useAuth() {
     onSuccess: ({ data }) => {
       setAuth(data.data.user, data.data.accessToken);
       connectSocket(data.data.accessToken);
-      toast.success(`Welcome back, ${data.data.user.name}!`);
+      toast.success(`Signed in as ${data.data.user.name}`);
       navigate('/dashboard');
     },
     onError: (error: unknown) => {
-      const msg = (error as { response?: { data?: { error?: { message?: string } } } })
-        ?.response?.data?.error?.message ?? 'Login failed';
+      const msg =
+        (error as { response?: { data?: { error?: { message?: string } } } })
+          ?.response?.data?.error?.message ?? 'Login failed';
       toast.error(msg);
     },
   });
@@ -65,7 +67,7 @@ export function useAuth() {
       disconnectSocket();
       queryClient.clear();
       navigate('/login');
-      toast.success('Logged out');
+      toast.success('Signed out');
     },
   });
 

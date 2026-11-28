@@ -71,8 +71,13 @@ export interface Message {
     type: string;
     name: string;
     size: number;
+    publicId?: string;
+    resourceType?: 'image' | 'raw' | 'video';
+    expiresAt?: string;
+    isExpired?: boolean;
   };
   type?: 'text' | 'system' | 'challenge';
+  isDeleted?: boolean;
   readBy: string[];
   createdAt: string;
   updatedAt: string;

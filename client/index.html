@@ -2,10 +2,100 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-    <link rel="apple-touch-icon" href="/logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SkillSwap</title>
+    <title>SkillSwap — Peer-to-Peer Campus Skill Exchange</title>
+    <meta
+      name="description"
+      content="Exchange practical skills with classmates, one session at a time. Match with verified campus peers, pass quick skill checks, and collaborate via real-time chat and video."
+    />
+    <meta
+      name="keywords"
+      content="SkillSwap, peer learning, student skill exchange, campus collaboration, coding help, study partner"
+    />
+    <meta name="theme-color" content="#16302B" />
+    <link rel="canonical" href="https://skilll-swaapp.vercel.app/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SkillSwap" />
+    <meta property="og:url" content="https://skilll-swaapp.vercel.app/" />
+    <meta property="og:title" content="SkillSwap — Peer-to-Peer Campus Skill Exchange" />
+    <meta
+      property="og:description"
+      content="Exchange practical skills with classmates, one session at a time. Match with verified campus peers, pass quick skill checks, and collaborate via real-time chat and video."
+    />
+    <meta property="og:image" content="https://skilll-swaapp.vercel.app/og-preview.png" />
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SkillSwap — Peer-to-Peer Campus Skill Exchange" />
+    <meta
+      name="twitter:description"
+      content="Exchange practical skills with classmates, one session at a time."
+    />
+    <meta name="twitter:image" content="https://skilll-swaapp.vercel.app/og-preview.png" />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "SkillSwap",
+            "url": "https://skilll-swaapp.vercel.app/",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Web",
+            "description": "Exchange practical skills with classmates, one session at a time. Match with verified campus peers, pass quick skill checks, and collaborate via real-time chat and video.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is SkillSwap?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "SkillSwap is a campus peer-to-peer skill exchange platform. You list technical or creative tools you can teach alongside topics you want to learn, match with fellow students, and coordinate study sessions through built-in chat and Jitsi video rooms — without paid tiers."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do skill verification quizzes work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "From your dashboard, you can launch a 5-question multiple-choice quiz on any skill you offer. Scoring 70% or higher adds a Verified badge beside that skill on your public profile and awards +50 XP toward the campus leaderboard."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does peer matching rank classmates?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Discovery compares your offered skills and learning goals against classmates' profiles — factoring in complementary overlap, related terms, and verified proficiency so the strongest mutual matches appear at the top."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can we collaborate via chat and video inside the app?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Once a peer accepts your exchange request, a direct Socket.IO conversation opens automatically. Inside any thread you can exchange messages, share images or PDFs, launch quick live challenge quizzes, and start an embedded Jitsi video call."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
     <script src="https://meet.jit.si/external_api.js"></script>
   </head>
   <body>

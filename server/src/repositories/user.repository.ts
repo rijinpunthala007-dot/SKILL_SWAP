@@ -54,7 +54,8 @@ export class UserRepository {
         .skip((page - 1) * limit)
         .limit(limit)
         .select('-password')
-        .exec(),
+        .lean()
+        .exec() as unknown as Promise<IUser[]>,
       UserModel.countDocuments(filter),
     ]);
 
@@ -67,7 +68,8 @@ export class UserRepository {
       ...(excludeUserId ? { _id: { $ne: excludeUserId } } : {}),
     })
       .select('-password')
-      .exec();
+      .lean()
+      .exec() as unknown as Promise<IUser[]>;
   }
 
   async findBySkillsWanted(skillNames: string[], excludeUserId?: string): Promise<IUser[]> {
@@ -76,7 +78,8 @@ export class UserRepository {
       ...(excludeUserId ? { _id: { $ne: excludeUserId } } : {}),
     })
       .select('-password')
-      .exec();
+      .lean()
+      .exec() as unknown as Promise<IUser[]>;
   }
 
   async existsByEmail(email: string): Promise<boolean> {

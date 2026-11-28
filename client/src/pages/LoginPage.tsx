@@ -1,11 +1,12 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
-import logoImg from '../assets/logo.svg';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { SkillSwapLogo } from '../components/SkillSwapLogo';
 import { useAuth } from '../hooks/useAuth';
-import { useState } from 'react';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email'),
@@ -15,6 +16,10 @@ const loginSchema = z.object({
 type LoginForm = z.infer<typeof loginSchema>;
 
 export function LoginPage() {
+  useDocumentTitle(
+    'Log In — SkillSwap',
+    'Sign in to SkillSwap to review incoming skill swap requests, chat with peers, and verify skills.'
+  );
   const { login, isLoggingIn } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -27,125 +32,113 @@ export function LoginPage() {
   const onSubmit = (data: LoginForm) => login(data);
 
   return (
-    <div className="min-h-screen flex" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+    <div className="min-h-screen flex bg-[#F5F4F0]">
+      {/* Left panel — Deep Forest Slate */}
+      <div className="hidden lg:flex flex-col justify-between w-[44%] p-12 bg-[#16302B] border-r border-[#264D45]">
+        <Link to="/">
+          <SkillSwapLogo variant="light" />
+        </Link>
 
-      {/* Left panel — decorative */}
-      <div className="hidden lg:flex flex-col justify-between w-[44%] p-12 relative overflow-hidden"
-        style={{
-          background: 'linear-gradient(145deg, #0a0a20 0%, #0f0f30 50%, #0a0a20 100%)',
-          borderRight: '1px solid rgba(99,102,241,0.1)',
-        }}
-      >
-        {/* Orb decorations */}
-        <div className="absolute top-0 left-0 w-[500px] h-[500px] rounded-full pointer-events-none animate-pulse-slow"
-          style={{ background: 'radial-gradient(ellipse, rgba(99,102,241,0.12) 0%, transparent 70%)' }} />
-        <div className="absolute bottom-0 right-0 w-80 h-80 rounded-full pointer-events-none animate-pulse-slow"
-          style={{ background: 'radial-gradient(ellipse, rgba(139,92,246,0.1) 0%, transparent 70%)', animationDelay: '2s' }} />
-
-        {/* Logo */}
-        <div className="relative flex items-center gap-2.5">
-          <img src={logoImg} alt="SkillSwap" className="w-9 h-9 object-contain" />
-          <span className="text-lg font-bold text-gradient">SkillSwap</span>
-        </div>
-
-        {/* Quote */}
-        <div className="relative space-y-6">
-          <h2 className="text-4xl font-extrabold leading-tight">
-            Learn from peers.<br />
-            <span className="text-gradient">Teach what you love.</span>
+        <div className="space-y-6 max-w-sm">
+          <h2 className="font-heading text-3xl font-bold leading-tight text-white">
+            Teach what you know. Pick up what you need.
           </h2>
-          <p className="text-white/40 text-base leading-relaxed max-w-xs">
-            The campus knowledge exchange where every student is both a teacher and a learner.
+          <p className="text-[#C2D6CE] text-base leading-relaxed">
+            Sign in to check your pending swap requests, active chats, and verified skill badges.
           </p>
 
-          {/* Testimonial card */}
-          <div className="glass-card p-5 max-w-xs">
-            <p className="text-white/70 text-sm italic leading-relaxed">
-              "Learned React from a classmate in exchange for teaching them Figma. Best deal ever."
-            </p>
-            <div className="flex items-center gap-3 mt-4">
-              <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold"
-                style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}
-              >A</div>
-              <div>
-                <p className="text-white text-xs font-semibold">Aisha K.</p>
-                <p className="text-white/30 text-xs">CS Junior, IIT Delhi</p>
+          <div className="p-5 rounded-2xl bg-white/10 border border-white/15 space-y-3">
+            {[
+              'Match with peers by offered and wanted skills',
+              'Verify technical skills with timed 5-question quizzes',
+              'Coordinate sessions via direct chat and Jitsi video',
+            ].map((item) => (
+              <div key={item} className="flex items-start gap-2.5 text-sm text-[#F5F4F0]">
+                <CheckCircle2 className="w-4 h-4 text-success-100 shrink-0 mt-0.5" />
+                <span>{item}</span>
               </div>
-            </div>
+            ))}
           </div>
         </div>
 
-        <p className="relative text-xs text-white/20">© {new Date().getFullYear()} SkillSwap</p>
+        <p className="text-xs text-[#C2D6CE]">© {new Date().getFullYear()} SkillSwap</p>
       </div>
 
-      {/* Right panel — form */}
-      <div className="flex-1 flex items-center justify-center px-6 py-12 relative">
-        {/* Subtle bg glow */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/4 right-1/4 w-96 h-96 rounded-full animate-pulse-slow"
-            style={{ background: 'radial-gradient(ellipse, rgba(99,102,241,0.06) 0%, transparent 70%)' }} />
-        </div>
-
-        <div className="relative w-full max-w-md animate-slide-up">
-          {/* Mobile logo */}
-          <div className="lg:hidden flex items-center gap-2.5 justify-center mb-8">
-            <img src={logoImg} alt="SkillSwap" className="w-10 h-10 object-contain" />
-            <span className="text-xl font-bold text-gradient">SkillSwap</span>
+      {/* Right panel — Warm Stone Canvas + Pill Form */}
+      <div className="flex-1 flex items-center justify-center px-6 py-12 bg-[#F5F4F0]">
+        <div className="w-full max-w-md glass-card p-8">
+          <div className="lg:hidden flex justify-center mb-6">
+            <SkillSwapLogo />
           </div>
 
-          <div className="mb-8">
-            <h1 className="text-3xl font-extrabold text-white mb-2">Welcome back</h1>
-            <p className="text-white/40 text-sm">Sign in to your account to continue</p>
+          <div className="mb-6">
+            <h1 className="font-heading text-2xl font-bold text-neutral-500 mb-1">Sign in</h1>
+            <p className="text-neutral-300 text-sm">Enter your account credentials to continue</p>
           </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" id="login-form">
-            {/* Email */}
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" id="login-form">
             <div>
-              <label className="block text-sm font-semibold text-white/60 mb-2">Email address</label>
+              <label htmlFor="login-email" className="block text-sm font-medium text-neutral-400 mb-2">
+                Email address
+              </label>
               <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/25 pointer-events-none" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-200 pointer-events-none" />
                 <input
                   {...register('email')}
                   type="email"
                   id="login-email"
                   placeholder="you@university.edu"
-                  className="input pl-11"
+                  className="input pl-10"
                   autoComplete="email"
                 />
               </div>
-              {errors.email && <p className="text-red-400 text-xs mt-1.5 flex items-center gap-1">⚠ {errors.email.message}</p>}
+              {errors.email && (
+                <p className="text-error-300 text-xs mt-1.5 flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{errors.email.message}</span>
+                </p>
+              )}
             </div>
 
-            {/* Password */}
             <div>
-              <label className="block text-sm font-semibold text-white/60 mb-2">Password</label>
+              <label
+                htmlFor="login-password"
+                className="block text-sm font-medium text-neutral-400 mb-2"
+              >
+                Password
+              </label>
               <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/25 pointer-events-none" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-200 pointer-events-none" />
                 <input
                   {...register('password')}
                   type={showPassword ? 'text' : 'password'}
                   id="login-password"
-                  placeholder="••••••••"
-                  className="input pl-11 pr-12"
+                  placeholder="Enter password"
+                  className="input pl-10 pr-10"
                   autoComplete="current-password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-white/25 hover:text-white/60 transition-colors"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-200 hover:text-neutral-400 transition-colors duration-150"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-              {errors.password && <p className="text-red-400 text-xs mt-1.5">⚠ {errors.password.message}</p>}
+              {errors.password && (
+                <p className="text-error-300 text-xs mt-1.5 flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{errors.password.message}</span>
+                </p>
+              )}
             </div>
 
-            {/* Submit */}
             <button
               type="submit"
               id="login-submit"
               disabled={isLoggingIn}
-              className="btn-primary w-full py-3.5 text-sm mt-2"
+              className="btn-primary bg-[#16302B] hover:bg-[#0F221E] text-white w-full py-2.5 text-sm mt-2"
             >
               {isLoggingIn ? (
                 <span className="flex items-center gap-2">
@@ -153,16 +146,21 @@ export function LoginPage() {
                   Signing in...
                 </span>
               ) : (
-                <span className="flex items-center gap-2">Sign in <ArrowRight className="w-4 h-4" /></span>
+                <span className="flex items-center gap-2">
+                  Sign in <ArrowRight className="w-4 h-4" />
+                </span>
               )}
             </button>
           </form>
 
-          <div className="mt-6 pt-6" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-            <p className="text-center text-white/35 text-sm">
-              Don't have an account?{' '}
-              <Link to="/register" className="font-semibold text-brand-400 hover:text-brand-300 transition-colors">
-                Create one free →
+          <div className="mt-6 pt-6 border-t border-neutral-75">
+            <p className="text-center text-neutral-300 text-sm">
+              Need an account?{' '}
+              <Link
+                to="/register"
+                className="font-medium text-[#16302B] hover:text-[#264D45] transition-colors duration-150"
+              >
+                Create one
               </Link>
             </p>
           </div>

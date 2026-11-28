@@ -1,32 +1,39 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link } from 'react-router-dom';
-import { Mail, Lock, User, Eye, EyeOff, ArrowRight, CheckCircle } from 'lucide-react';
-import logoImg from '../assets/logo.svg';
+import { Mail, Lock, User, Eye, EyeOff, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
+import { SkillSwapLogo } from '../components/SkillSwapLogo';
 import { useAuth } from '../hooks/useAuth';
-import { useState } from 'react';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
-const registerSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters').max(100),
-  email: z.string().email('Please enter a valid email'),
-  password: z.string().min(8, 'Password must be at least 8 characters').max(128),
-  confirmPassword: z.string(),
-}).refine((d) => d.password === d.confirmPassword, {
-  message: 'Passwords do not match',
-  path: ['confirmPassword'],
-});
+const registerSchema = z
+  .object({
+    name: z.string().min(2, 'Name must be at least 2 characters').max(100),
+    email: z.string().email('Please enter a valid email'),
+    password: z.string().min(8, 'Password must be at least 8 characters').max(128),
+    confirmPassword: z.string(),
+  })
+  .refine((d) => d.password === d.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
 
 type RegisterForm = z.infer<typeof registerSchema>;
 
 const perks = [
-  'AI-powered peer matching',
-  'Live skill verification quizzes',
-  'XP points & leaderboard',
-  'Real-time chat & video calls',
+  'Complementary offered and wanted skill matching',
+  'Timed 5-question skill verification quizzes',
+  'Points leaderboard and daily consistency streaks',
+  'Direct chat threads and integrated video sessions',
 ];
 
 export function RegisterPage() {
+  useDocumentTitle(
+    'Create Student Account — SkillSwap',
+    'Create a free SkillSwap student account to offer skills, match with classmates, and schedule study swaps.'
+  );
   const { register: registerUser, isRegistering } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -41,176 +48,168 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+    <div className="min-h-screen flex bg-[#F5F4F0]">
+      {/* Left panel — Deep Forest Slate */}
+      <div className="hidden lg:flex flex-col justify-between w-[44%] p-12 bg-[#16302B] border-r border-[#264D45]">
+        <Link to="/">
+          <SkillSwapLogo variant="light" />
+        </Link>
 
-      {/* Left panel — decorative */}
-      <div className="hidden lg:flex flex-col justify-between w-[44%] p-12 relative overflow-hidden"
-        style={{
-          background: 'linear-gradient(145deg, #0a0a20 0%, #0f0f30 50%, #0a0a20 100%)',
-          borderRight: '1px solid rgba(99,102,241,0.1)',
-        }}
-      >
-        <div className="absolute top-0 left-0 w-[500px] h-[500px] rounded-full pointer-events-none animate-pulse-slow"
-          style={{ background: 'radial-gradient(ellipse, rgba(139,92,246,0.12) 0%, transparent 70%)' }} />
-        <div className="absolute bottom-0 right-0 w-80 h-80 rounded-full pointer-events-none animate-pulse-slow"
-          style={{ background: 'radial-gradient(ellipse, rgba(6,182,212,0.08) 0%, transparent 70%)', animationDelay: '2s' }} />
-
-        {/* Logo */}
-        <div className="relative flex items-center gap-2.5">
-          <img src={logoImg} alt="SkillSwap" className="w-9 h-9 object-contain" />
-          <span className="text-lg font-bold text-gradient">SkillSwap</span>
-        </div>
-
-        {/* Content */}
-        <div className="relative space-y-8">
+        <div className="space-y-6 max-w-sm">
           <div>
-            <h2 className="text-4xl font-extrabold leading-tight mb-3">
-              Join a campus full<br />
-              <span className="text-gradient">of skill sharers.</span>
+            <h2 className="font-heading text-3xl font-bold leading-tight mb-3 text-white">
+              Set up your student skill profile.
             </h2>
-            <p className="text-white/40 text-base leading-relaxed max-w-xs">
-              Create your free account and start your first skill exchange today.
+            <p className="text-[#C2D6CE] text-base leading-relaxed">
+              Create your account to list offered skills, browse peers, and schedule study swaps.
             </p>
           </div>
 
-          {/* Perks list */}
-          <div className="space-y-3">
+          <div className="p-5 rounded-2xl bg-white/10 border border-white/15 space-y-3">
             {perks.map((perk) => (
-              <div key={perk} className="flex items-center gap-3">
-                <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0"
-                  style={{ background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.3)' }}>
-                  <CheckCircle className="w-3 h-3 text-brand-400" />
-                </div>
-                <span className="text-white/60 text-sm">{perk}</span>
+              <div key={perk} className="flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-success-100 shrink-0 mt-0.5" />
+                <span className="text-[#F5F4F0] text-sm">{perk}</span>
               </div>
             ))}
           </div>
-
-          {/* Stats */}
-          <div className="glass-card p-5 flex gap-6">
-            <div className="text-center">
-              <p className="text-2xl font-extrabold text-white">15k+</p>
-              <p className="text-xs text-white/30 uppercase tracking-wider mt-0.5">Students</p>
-            </div>
-            <div className="w-px bg-white/10" />
-            <div className="text-center">
-              <p className="text-2xl font-extrabold text-white">500+</p>
-              <p className="text-xs text-white/30 uppercase tracking-wider mt-0.5">Skills</p>
-            </div>
-            <div className="w-px bg-white/10" />
-            <div className="text-center">
-              <p className="text-2xl font-extrabold text-white">Free</p>
-              <p className="text-xs text-white/30 uppercase tracking-wider mt-0.5">Forever</p>
-            </div>
-          </div>
         </div>
 
-        <p className="relative text-xs text-white/20">© {new Date().getFullYear()} SkillSwap</p>
+        <p className="text-xs text-[#C2D6CE]">© {new Date().getFullYear()} SkillSwap</p>
       </div>
 
-      {/* Right panel — form */}
-      <div className="flex-1 flex items-center justify-center px-6 py-12 relative">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/3 right-1/4 w-96 h-96 rounded-full animate-pulse-slow"
-            style={{ background: 'radial-gradient(ellipse, rgba(139,92,246,0.06) 0%, transparent 70%)' }} />
-        </div>
-
-        <div className="relative w-full max-w-md animate-slide-up">
-          {/* Mobile logo */}
-          <div className="lg:hidden flex items-center gap-2.5 justify-center mb-8">
-            <img src={logoImg} alt="SkillSwap" className="w-10 h-10 object-contain" />
-            <span className="text-xl font-bold text-gradient">SkillSwap</span>
+      {/* Right panel — Warm Stone Canvas + Pill Form */}
+      <div className="flex-1 flex items-center justify-center px-6 py-12 bg-[#F5F4F0]">
+        <div className="w-full max-w-md glass-card p-8">
+          <div className="lg:hidden flex justify-center mb-6">
+            <SkillSwapLogo />
           </div>
 
-          <div className="mb-8">
-            <h1 className="text-3xl font-extrabold text-white mb-2">Create your account</h1>
-            <p className="text-white/40 text-sm">Free forever. No credit card required.</p>
+          <div className="mb-6">
+            <h1 className="font-heading text-2xl font-bold text-neutral-500 mb-1">
+              Create account
+            </h1>
+            <p className="text-neutral-300 text-sm">Free for students, no fees or subscriptions</p>
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" id="register-form">
-            {/* Name */}
             <div>
-              <label className="block text-sm font-semibold text-white/60 mb-2">Full name</label>
+              <label
+                htmlFor="register-name"
+                className="block text-sm font-medium text-neutral-400 mb-2"
+              >
+                Full name
+              </label>
               <div className="relative">
-                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/25 pointer-events-none" />
+                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-200 pointer-events-none" />
                 <input
                   {...register('name')}
                   type="text"
                   id="register-name"
                   placeholder="Alice Johnson"
-                  className="input pl-11"
+                  className="input pl-10"
                   autoComplete="name"
                 />
               </div>
-              {errors.name && <p className="text-red-400 text-xs mt-1.5">⚠ {errors.name.message}</p>}
+              {errors.name && (
+                <p className="text-error-300 text-xs mt-1.5 flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{errors.name.message}</span>
+                </p>
+              )}
             </div>
 
-            {/* Email */}
             <div>
-              <label className="block text-sm font-semibold text-white/60 mb-2">Email address</label>
+              <label
+                htmlFor="register-email"
+                className="block text-sm font-medium text-neutral-400 mb-2"
+              >
+                Email address
+              </label>
               <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/25 pointer-events-none" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-200 pointer-events-none" />
                 <input
                   {...register('email')}
                   type="email"
                   id="register-email"
                   placeholder="alice@university.edu"
-                  className="input pl-11"
+                  className="input pl-10"
                   autoComplete="email"
                 />
               </div>
-              {errors.email && <p className="text-red-400 text-xs mt-1.5">⚠ {errors.email.message}</p>}
+              {errors.email && (
+                <p className="text-error-300 text-xs mt-1.5 flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{errors.email.message}</span>
+                </p>
+              )}
             </div>
 
-            {/* Password */}
             <div>
-              <label className="block text-sm font-semibold text-white/60 mb-2">Password</label>
+              <label
+                htmlFor="register-password"
+                className="block text-sm font-medium text-neutral-400 mb-2"
+              >
+                Password
+              </label>
               <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/25 pointer-events-none" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-200 pointer-events-none" />
                 <input
                   {...register('password')}
                   type={showPassword ? 'text' : 'password'}
                   id="register-password"
                   placeholder="Minimum 8 characters"
-                  className="input pl-11 pr-12"
+                  className="input pl-10 pr-10"
                   autoComplete="new-password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-white/25 hover:text-white/60 transition-colors"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-200 hover:text-neutral-400 transition-colors duration-150"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-              {errors.password && <p className="text-red-400 text-xs mt-1.5">⚠ {errors.password.message}</p>}
+              {errors.password && (
+                <p className="text-error-300 text-xs mt-1.5 flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{errors.password.message}</span>
+                </p>
+              )}
             </div>
 
-            {/* Confirm Password */}
             <div>
-              <label className="block text-sm font-semibold text-white/60 mb-2">Confirm password</label>
+              <label
+                htmlFor="register-confirm-password"
+                className="block text-sm font-medium text-neutral-400 mb-2"
+              >
+                Confirm password
+              </label>
               <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/25 pointer-events-none" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-200 pointer-events-none" />
                 <input
                   {...register('confirmPassword')}
                   type={showPassword ? 'text' : 'password'}
                   id="register-confirm-password"
-                  placeholder="••••••••"
-                  className="input pl-11"
+                  placeholder="Repeat password"
+                  className="input pl-10"
                   autoComplete="new-password"
                 />
               </div>
               {errors.confirmPassword && (
-                <p className="text-red-400 text-xs mt-1.5">⚠ {errors.confirmPassword.message}</p>
+                <p className="text-error-300 text-xs mt-1.5 flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{errors.confirmPassword.message}</span>
+                </p>
               )}
             </div>
 
-            {/* Submit */}
             <button
               type="submit"
               id="register-submit"
               disabled={isRegistering}
-              className="btn-primary w-full py-3.5 text-sm mt-2"
+              className="btn-primary bg-[#16302B] hover:bg-[#0F221E] text-white w-full py-2.5 text-sm mt-2"
             >
               {isRegistering ? (
                 <span className="flex items-center gap-2">
@@ -218,16 +217,21 @@ export function RegisterPage() {
                   Creating account...
                 </span>
               ) : (
-                <span className="flex items-center gap-2">Create free account <ArrowRight className="w-4 h-4" /></span>
+                <span className="flex items-center gap-2">
+                  Create account <ArrowRight className="w-4 h-4" />
+                </span>
               )}
             </button>
           </form>
 
-          <div className="mt-6 pt-6" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-            <p className="text-center text-white/35 text-sm">
+          <div className="mt-6 pt-6 border-t border-neutral-75">
+            <p className="text-center text-neutral-300 text-sm">
               Already have an account?{' '}
-              <Link to="/login" className="font-semibold text-brand-400 hover:text-brand-300 transition-colors">
-                Sign in →
+              <Link
+                to="/login"
+                className="font-medium text-[#16302B] hover:text-[#264D45] transition-colors duration-150"
+              >
+                Sign in
               </Link>
             </p>
           </div>

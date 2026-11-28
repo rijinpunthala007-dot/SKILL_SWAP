@@ -1,20 +1,22 @@
 import { Link } from 'react-router-dom';
-import { Star, Sparkles, Award } from 'lucide-react';
+import { ArrowLeftRight, CheckCircle2 } from 'lucide-react';
 import type { ScoredUser } from '../../types';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { requestsApi } from '../../services/api.service';
 import { toast } from 'react-hot-toast';
 
+const STONE_BADGE = 'badge bg-[#F5F4F0] text-[#1F2E28] border border-[#E5E4DF]';
+
 const PROFICIENCY_COLOR: Record<string, string> = {
   Advanced: 'badge-success',
-  Intermediate: 'badge-brand',
+  Intermediate: STONE_BADGE,
   Beginner: 'badge-warning',
 };
 
 const PRIORITY_COLOR: Record<string, string> = {
   High: 'badge-error',
   Medium: 'badge-warning',
-  Low: 'badge-brand',
+  Low: STONE_BADGE,
 };
 
 interface UserCardProps {
@@ -30,7 +32,7 @@ export function UserCard({ scoredUser, showMatchScore = true }: UserCardProps) {
     mutationFn: (skill: string) =>
       requestsApi.send({ toUserId: user._id, matchedSkill: skill }),
     onSuccess: () => {
-      toast.success('Exchange request sent! 🚀');
+      toast.success('Exchange request sent');
       qc.invalidateQueries({ queryKey: ['requests', 'outgoing'] });
     },
     onError: (error: unknown) => {
@@ -48,105 +50,150 @@ export function UserCard({ scoredUser, showMatchScore = true }: UserCardProps) {
   };
 
   const isRequested = requestMutation.isSuccess;
+  const hasVerified = (user.verifiedSkills?.length ?? 0) > 0;
 
   return (
-    <div className="glass-card p-5 hover:border-brand-500/40 transition-all duration-300 hover:shadow-lg hover:shadow-brand-900/20 animate-fade-in group">
-      <div className="flex items-start gap-4">
-        {/* Avatar */}
-        <Link to={`/profile/${user._id}`} className="flex-shrink-0">
-          {user.avatar ? (
-            <img src={user.avatar} alt={user.name} className="w-14 h-14 avatar" />
-          ) : (
-            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-brand-500 to-violet-500 flex items-center justify-center text-xl font-bold text-white ring-2 ring-brand-500/30">
-              {user.name[0]?.toUpperCase()}
-            </div>
-          )}
-        </Link>
+    <div className="bg-white border border-neutral-75 rounded-2xl p-5 hover:border-[#8FB3A6] active:scale-[0.985] active:border-[#3D5245]/40 transition-all duration-150 shadow-card flex flex-col justify-between">
+      <div>
+        {/* Avatar Header */}
+        <div className="flex items-start gap-3.5">
+          <Link to={`/profile/${user._id}`} className="flex-shrink-0">
+            {user.avatar ? (
+              <img
+                src={user.avatar}
+                alt={user.name}
+                loading="lazy"
+                decoding="async"
+                className="w-12 h-12 avatar"
+              />
+            ) : (
+              <div className="w-12 h-12 rounded-full bg-[#16302B] flex items-center justify-center text-base font-bold text-white border border-neutral-75">
+                {user.name[0]?.toUpperCase()}
+              </div>
+            )}
+          </Link>
 
-        {/* Info */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <Link
-              to={`/profile/${user._id}`}
-              className="font-semibold text-white hover:text-brand-300 transition-colors"
-            >
-              {user.name}
-            </Link>
-            {showMatchScore && matchScore > 0 && (
-              <span className={`badge ${matchScore >= 80 ? 'badge-success' : matchScore >= 50 ? 'badge-warning' : 'badge-brand'} flex items-center gap-1`}>
-                <Star className="w-3 h-3 fill-current" />
-                {matchScore.toFixed(0)}% Match
-              </span>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <Link
+                to={`/profile/${user._id}`}
+                className="font-heading font-semibold text-neutral-500 hover:text-[#16302B] transition-colors duration-150 truncate"
+              >
+                {user.name}
+              </Link>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {hasVerified && (
+                  <span className="badge-success flex items-center gap-1">
+                    <CheckCircle2 className="w-3 h-3 text-success-400" />
+                    Verified
+                  </span>
+                )}
+                {showMatchScore && matchScore > 0 && (
+                  <span
+                    className={`badge font-mono tabular-nums ${
+                      matchScore >= 70
+                        ? 'bg-[#E3FCEF] text-[#145523] border border-[#A5E6C3]'
+                        : matchScore >= 40
+                          ? 'bg-[#FFFAE6] text-[#664400] border border-[#FFE58F]'
+                          : 'bg-[#F5F4F0] text-[#4A544F] border border-[#E5E4DF]'
+                    }`}
+                  >
+                    {matchScore.toFixed(0)}% match
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {user.bio && (
+              <p className="text-sm text-neutral-300 mt-1 line-clamp-2 leading-relaxed">
+                {user.bio}
+              </p>
             )}
           </div>
+        </div>
 
-          {user.bio && (
-            <p className="text-sm text-white/50 mt-1 line-clamp-2">{user.bio}</p>
-          )}
+        {/* Soft Stone Inner Skills Container */}
+        {(user.skillsOffered.length > 0 || user.skillsWanted.length > 0) && (
+          <div className="mt-4 p-3.5 rounded-xl bg-neutral-50 border border-neutral-75 space-y-3">
+            {user.skillsOffered.length > 0 && (
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#757D78] mb-1.5">
+                  Offers
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {user.skillsOffered.slice(0, 4).map((s) => {
+                    const isVerified = user.verifiedSkills?.some(
+                      (vs) => vs.skillName.toLowerCase() === s.skillName.toLowerCase()
+                    );
+                    return (
+                      <span
+                        key={s.skillName}
+                        className={`${PROFICIENCY_COLOR[s.proficiency] ?? STONE_BADGE} flex items-center gap-1`}
+                      >
+                        {isVerified && (
+                          <span title="Verified Skill">
+                            <CheckCircle2 className="w-3 h-3 text-success-400" />
+                          </span>
+                        )}
+                        {s.skillName}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
-          {/* Skills Offered */}
-          {user.skillsOffered.length > 0 && (
-            <div className="mt-3">
-              <p className="text-xs text-white/30 mb-1.5 uppercase tracking-wider">Offers</p>
-              <div className="flex flex-wrap gap-1.5">
-                {user.skillsOffered.slice(0, 4).map((s) => {
-                  const isVerified = user.verifiedSkills?.some(
-                    (vs) => vs.skillName.toLowerCase() === s.skillName.toLowerCase()
-                  );
-                  return (
-                    <span key={s.skillName} className={`${PROFICIENCY_COLOR[s.proficiency] ?? 'badge-brand'} flex items-center gap-1`}>
-                      {isVerified && (
-                        <span title="Verified Skill"><Award className="w-3.5 h-3.5 text-amber-400 fill-amber-400/20" /></span>
-                      )}
+            {user.skillsOffered.length > 0 && user.skillsWanted.length > 0 && (
+              <div className="border-t border-neutral-75" />
+            )}
+
+            {user.skillsWanted.length > 0 && (
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#757D78] mb-1.5">
+                  Wants to learn
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {user.skillsWanted.slice(0, 4).map((s) => (
+                    <span
+                      key={s.skillName}
+                      className={PRIORITY_COLOR[s.priority] ?? STONE_BADGE}
+                    >
                       {s.skillName}
                     </span>
-                  );
-                })}
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
+        )}
 
-          {/* Skills Wanted */}
-          {user.skillsWanted.length > 0 && (
-            <div className="mt-2">
-              <p className="text-xs text-white/30 mb-1.5 uppercase tracking-wider">Wants</p>
-              <div className="flex flex-wrap gap-1.5">
-                {user.skillsWanted.slice(0, 4).map((s) => (
-                  <span key={s.skillName} className={PRIORITY_COLOR[s.priority] ?? 'badge-brand'}>
-                    {s.skillName}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Match reasons tooltip */}
-          {matchReasons.length > 0 && (
-            <div className="mt-3 p-2 rounded-lg bg-brand-500/10 border border-brand-500/20">
-              <div className="flex items-center gap-1 text-xs text-brand-300 mb-1">
-                <Sparkles className="w-3 h-3" />
-                Complementary skills
-              </div>
-              <p className="text-xs text-white/60 line-clamp-1">{matchReasons[0]}</p>
-            </div>
-          )}
-        </div>
+        {/* Match reason */}
+        {matchReasons.length > 0 && (
+          <div className="mt-3 flex items-center gap-2 text-xs text-[#16302B] px-1">
+            <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
+            <p className="line-clamp-1 font-medium">{matchReasons[0]}</p>
+          </div>
+        )}
       </div>
 
       {/* Action buttons */}
-      <div className="flex gap-2 mt-4 pt-4 border-t border-surface-border">
+      <div className="flex gap-2.5 mt-4 pt-4 border-t border-neutral-75">
         <button
+          type="button"
           onClick={handleSendRequest}
           disabled={requestMutation.isPending || isRequested}
-          className={`btn-primary text-xs flex-1 ${isRequested ? 'opacity-50 cursor-not-allowed bg-brand-800 hover:bg-brand-800' : ''}`}
+          className={`btn-primary bg-[#16302B] hover:bg-[#0F221E] text-white text-xs px-4 py-2 rounded-full flex-1 ${
+            isRequested ? 'opacity-60 cursor-not-allowed' : ''
+          }`}
         >
-          {requestMutation.isPending ? 'Sending...' : isRequested ? 'Request Sent' : 'Request Exchange'}
+          {requestMutation.isPending
+            ? 'Sending...'
+            : isRequested
+              ? 'Request sent'
+              : 'Request exchange'}
         </button>
-        <Link
-          to={`/profile/${user._id}`}
-          className="btn-secondary text-xs px-3"
-        >
-          View Profile
+        <Link to={`/profile/${user._id}`} className="btn-secondary text-xs px-4 py-2 rounded-full">
+          View profile
         </Link>
       </div>
     </div>

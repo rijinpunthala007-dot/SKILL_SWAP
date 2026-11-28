@@ -68,7 +68,8 @@ export class MessageRepository {
       .sort({ createdAt: -1, _id: -1 })
       .limit(limit)
       .populate('sender', 'name avatar')
-      .exec();
+      .lean()
+      .exec() as unknown as Promise<IMessage[]>;
   }
 
   async create(data: {
@@ -99,7 +100,8 @@ export class MessageRepository {
     })
       .sort({ createdAt: 1 })
       .populate('sender', 'name avatar')
-      .exec();
+      .lean()
+      .exec() as unknown as Promise<IMessage[]>;
   }
 
   async countUnread(conversationId: string, userId: string): Promise<number> {
@@ -108,6 +110,43 @@ export class MessageRepository {
       readBy: { $ne: userId },
       sender: { $ne: userId },
     });
+  }
+
+  async softDeleteById(
+    conversationId: string,
+    messageId: string,
+    senderId: string
+  ): Promise<IMessage | null> {
+    const msg = await MessageModel.findOne({
+      _id: messageId,
+      conversationId,
+      sender: senderId,
+      isDeleted: { $ne: true },
+    }).exec();
+
+    if (!msg) return null;
+
+    if (msg.attachment?.publicId) {
+      try {
+        const { cloudinary, isCloudinaryConfigured } = await import('../config/cloudinary');
+        if (isCloudinaryConfigured) {
+          await cloudinary.uploader.destroy(msg.attachment.publicId, {
+            resource_type: msg.attachment.resourceType || 'image',
+          });
+        }
+      } catch {
+        // Continue soft-deleting message even if remote cleanup fails
+      }
+    }
+
+    return MessageModel.findByIdAndUpdate(
+      messageId,
+      {
+        $set: { isDeleted: true, content: '' },
+        $unset: { attachment: '' },
+      },
+      { new: true }
+    ).exec();
   }
 }
 
