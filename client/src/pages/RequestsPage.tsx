@@ -148,6 +148,8 @@ export function RequestsPage() {
                     <img
                       src={otherUser.avatar}
                       alt={otherUser.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-12 h-12 avatar flex-shrink-0"
                     />
                   ) : (

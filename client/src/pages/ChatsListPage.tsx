@@ -61,7 +61,13 @@ export function ChatsListPage() {
               >
                 <div className="relative flex-shrink-0">
                   {other?.avatar ? (
-                    <img src={other.avatar} alt={other.name} className="w-12 h-12 avatar" />
+                    <img
+                      src={other.avatar}
+                      alt={other.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-12 h-12 avatar"
+                    />
                   ) : (
                     <div className="w-12 h-12 rounded-full bg-[#16302B] text-white flex items-center justify-center font-bold text-base">
                       {other?.name?.[0]}

@@ -1,8 +1,12 @@
 import { io, Socket } from 'socket.io-client';
 import { useAuthStore } from '../store/authStore';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api';
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL ?? API_URL.replace('/api', '');
+const DEFAULT_DEV_API = import.meta.env.DEV ? 'http://localhost:5000/api' : '/api';
+const API_URL = import.meta.env.VITE_API_URL ?? DEFAULT_DEV_API;
+const SOCKET_URL =
+  import.meta.env.VITE_SOCKET_URL ??
+  (API_URL.replace(/\/api\/?$/, '') ||
+    (typeof window !== 'undefined' ? window.location.origin : ''));
 
 let socket: Socket | null = null;
 

@@ -6,6 +6,7 @@ import { ProfileSkeleton } from '../components/ui/Skeletons';
 import { toast } from 'react-hot-toast';
 import type { SkillOffered, SkillWanted } from '../types';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { ProfileBanner } from '../components/profile/ProfileBanner';
 
 const PROFICIENCY_LEVELS = ['Beginner', 'Intermediate', 'Advanced'] as const;
 const PRIORITY_LEVELS = ['Low', 'Medium', 'High'] as const;
@@ -45,6 +46,11 @@ function AutocompleteInput({
   placeholder: string;
 }) {
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const blurTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => {
+    return () => clearTimeout(blurTimerRef.current);
+  }, []);
 
   const suggestions = value.trim()
     ? COMMON_SKILLS.filter(
@@ -64,7 +70,10 @@ function AutocompleteInput({
           setShowSuggestions(true);
         }}
         onFocus={() => setShowSuggestions(true)}
-        onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+        onBlur={() => {
+          clearTimeout(blurTimerRef.current);
+          blurTimerRef.current = setTimeout(() => setShowSuggestions(false), 200);
+        }}
         onKeyDown={(e) => e.key === 'Enter' && onEnter()}
         placeholder={placeholder}
         className="input w-full"
@@ -189,10 +198,10 @@ export function ProfilePage() {
       <div className="space-y-6">
         {/* Avatar + Basic Info */}
         <div className="glass-card overflow-hidden">
-          <div className="h-24 bg-[#3D5245] rounded-t-2xl" />
+          <ProfileBanner />
           <div className="px-6 pb-6">
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-              <div className="flex flex-col items-center gap-3 -mt-10">
+              <div className="relative z-10 flex flex-col items-center gap-3 -mt-12">
                 <div className="relative">
                   <input
                     ref={fileInputRef}
@@ -209,7 +218,13 @@ export function ProfilePage() {
                     aria-label="Upload profile avatar"
                   >
                     {avatar ? (
-                      <img src={avatar} alt="Avatar" className="w-24 h-24 avatar" />
+                      <img
+                        src={avatar}
+                        alt="Avatar"
+                        loading="lazy"
+                        decoding="async"
+                        className="w-24 h-24 avatar"
+                      />
                     ) : (
                       <div className="w-24 h-24 rounded-full bg-[#16302B] flex items-center justify-center text-3xl font-bold text-white">
                         {name?.[0]?.toUpperCase() ?? <User className="w-10 h-10" />}
@@ -237,7 +252,13 @@ export function ProfilePage() {
                           : 'border-neutral-75 hover:border-[#8FB3A6]'
                       }`}
                     >
-                      <img src={url} alt="Avatar preset" className="w-full h-full object-cover" />
+                      <img
+                        src={url}
+                        alt="Avatar preset"
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover"
+                      />
                     </button>
                   ))}
                 </div>

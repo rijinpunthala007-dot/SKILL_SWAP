@@ -106,6 +106,7 @@ export function useSocketChat({
     socket.on('challenge_end', handleChallengeEnd);
 
     return () => {
+      clearTimeout(typingTimeoutRef.current);
       socket.off('connect', joinRoom);
       socket.off('receive_message', handleMessage);
       socket.off('typing', handleTyping);
@@ -174,12 +175,15 @@ export function useSocketChat({
 export function usePresence(userIds: string[]) {
   const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
   const socket = getSocket();
+  const userIdsRef = useRef(userIds);
+  userIdsRef.current = userIds;
+  const userIdsKey = userIds.join(',');
 
   useEffect(() => {
-    if (!socket) return;
+    if (!socket || !userIdsKey) return;
 
     const handleOnline = ({ userId }: { userId: string }) => {
-      if (userIds.includes(userId)) {
+      if (userIdsRef.current.includes(userId)) {
         setOnlineUsers((prev) => new Set([...prev, userId]));
       }
     };
@@ -199,7 +203,7 @@ export function usePresence(userIds: string[]) {
       socket.off('user_online', handleOnline);
       socket.off('user_offline', handleOffline);
     };
-  }, [userIds.join(','), socket]);
+  }, [userIdsKey, socket]);
 
   return { onlineUsers };
 }

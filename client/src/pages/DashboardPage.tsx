@@ -164,6 +164,8 @@ export function DashboardPage() {
                       <img
                         src={req.fromUser.avatar}
                         alt={req.fromUser.name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-10 h-10 avatar"
                       />
                     ) : (
@@ -239,6 +241,8 @@ export function DashboardPage() {
                       <img
                         src={other.avatar}
                         alt={other.name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-10 h-10 avatar flex-shrink-0"
                       />
                     ) : (

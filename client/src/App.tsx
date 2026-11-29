@@ -5,13 +5,20 @@ import { Toaster } from 'react-hot-toast';
 
 import { queryClient } from './lib/queryClient';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
-import { AppShell } from './components/layout/AppShell';
-
 import { LandingPage } from './pages/LandingPage';
-import { LoginPage } from './pages/LoginPage';
-import { RegisterPage } from './pages/RegisterPage';
-import { DashboardPage } from './pages/DashboardPage';
 
+const AppShell = lazy(() =>
+  import('./components/layout/AppShell').then((m) => ({ default: m.AppShell }))
+);
+const LoginPage = lazy(() =>
+  import('./pages/LoginPage').then((m) => ({ default: m.LoginPage }))
+);
+const RegisterPage = lazy(() =>
+  import('./pages/RegisterPage').then((m) => ({ default: m.RegisterPage }))
+);
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
 const DiscoverPage = lazy(() =>
   import('./pages/DiscoverPage').then((m) => ({ default: m.DiscoverPage }))
 );
@@ -71,18 +78,18 @@ function App() {
           }}
         />
 
-        <Routes>
-          {/* Public routes */}
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            {/* Public routes */}
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
 
-          {/* Protected routes wrapped in AppShell */}
-          <Route
-            path="/*"
-            element={
-              <ProtectedRoute>
-                <AppShell>
-                  <Suspense fallback={<PageLoader />}>
+            {/* Protected routes wrapped in AppShell */}
+            <Route
+              path="/*"
+              element={
+                <ProtectedRoute>
+                  <AppShell>
                     <Routes>
                       <Route path="dashboard" element={<DashboardPage />} />
                       <Route path="discover" element={<DiscoverPage />} />
@@ -95,14 +102,14 @@ function App() {
                       <Route path="analytics" element={<AnalyticsPage />} />
                       <Route path="*" element={<Navigate to="dashboard" replace />} />
                     </Routes>
-                  </Suspense>
-                </AppShell>
-              </ProtectedRoute>
-            }
-          />
+                  </AppShell>
+                </ProtectedRoute>
+              }
+            />
 
-          <Route path="/" element={<LandingPage />} />
-        </Routes>
+            <Route path="/" element={<LandingPage />} />
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </QueryClientProvider>
   );

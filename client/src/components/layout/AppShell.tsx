@@ -57,10 +57,17 @@ export function AppShell({ children }: AppShellProps) {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label="Open navigation menu"
           className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-neutral-50 border border-neutral-75 hover:border-neutral-100 transition-colors duration-150"
         >
           {user?.avatar ? (
-            <img src={user.avatar} alt={user.name} className="w-6 h-6 rounded-full object-cover" />
+            <img
+              src={user.avatar}
+              alt={user.name}
+              loading="lazy"
+              decoding="async"
+              className="w-6 h-6 rounded-full object-cover"
+            />
           ) : (
             <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white bg-[#16302B]">
               {user?.name?.[0]?.toUpperCase()}
@@ -202,6 +209,8 @@ export function AppShell({ children }: AppShellProps) {
               <img
                 src={user.avatar}
                 alt={user.name}
+                loading="lazy"
+                decoding="async"
                 className="w-8 h-8 rounded-full object-cover ring-2 ring-white flex-shrink-0"
               />
             ) : (

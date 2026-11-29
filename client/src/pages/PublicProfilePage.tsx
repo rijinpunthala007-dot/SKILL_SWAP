@@ -6,6 +6,7 @@ import { ArrowLeft, CheckCircle2, ThumbsUp } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuthStore } from '../store/authStore';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { ProfileBanner } from '../components/profile/ProfileBanner';
 
 const SAGE_BADGE = 'badge bg-[#EBF2EF] text-[#16302B] border border-[#C2D6CE]';
 
@@ -86,14 +87,16 @@ export function PublicProfilePage() {
 
       {/* Profile header */}
       <div className="glass-card overflow-hidden mb-6">
-        <div className="h-24 bg-[#3D5245] rounded-t-2xl" />
+        <ProfileBanner />
         <div className="px-6 pb-6">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
-            <div className="-mt-10 flex-shrink-0">
+            <div className="relative z-10 -mt-12 flex-shrink-0">
               {profile.avatar ? (
                 <img
                   src={profile.avatar}
                   alt={profile.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-24 h-24 avatar ring-4 ring-white bg-white"
                 />
               ) : (

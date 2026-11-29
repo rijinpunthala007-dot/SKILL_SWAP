@@ -13,7 +13,8 @@ export function useAuth() {
 
   // On mount, try to refresh access token using the httpOnly cookie
   useEffect(() => {
-    if (isAuthenticated && !accessToken) {
+    const state = useAuthStore.getState();
+    if (state.isAuthenticated && !state.accessToken) {
       authApi
         .refresh()
         .then(({ data }) => {
@@ -21,10 +22,10 @@ export function useAuth() {
           connectSocket(data.data.accessToken);
         })
         .catch(() => {
-          clearAuth();
+          useAuthStore.getState().clearAuth();
         });
-    } else if (isAuthenticated && accessToken) {
-      connectSocket(accessToken);
+    } else if (state.isAuthenticated && state.accessToken) {
+      connectSocket(state.accessToken);
     }
   }, []);
 

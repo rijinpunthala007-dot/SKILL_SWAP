@@ -1,68 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowUpRight,
-  ArrowRight,
-  ArrowLeftRight,
-  CheckCircle2,
-  Check,
-  Search,
-  Award,
-  Plus,
-} from 'lucide-react';
+import { ArrowUpRight, Check, Search, Award, Plus } from 'lucide-react';
 import { SkillSwapLogo } from '../components/SkillSwapLogo';
+import { HeroWorkspacePreview } from '../components/HeroWorkspacePreview';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-
-const OFFER_SKILLS = ['React', 'Figma', 'Python'] as const;
-const WANT_SKILLS = ['UI/UX Design', 'Node.js', 'SQL'] as const;
-
-type OfferSkill = (typeof OFFER_SKILLS)[number];
-type WantSkill = (typeof WANT_SKILLS)[number];
-
-interface SimulatedPeer {
-  name: string;
-  department: string;
-  semester: string;
-  availability: string;
-  avatarUrl: string;
-  matchScore: number;
-}
-
-function getSimulatedPeer(offered: OfferSkill, wanted: WantSkill): SimulatedPeer {
-  const isMeera = wanted === 'UI/UX Design' || (wanted === 'SQL' && offered !== 'Figma');
-  const scoreMap: Record<string, number> = {
-    'React|UI/UX Design': 94,
-    'React|Node.js': 91,
-    'React|SQL': 89,
-    'Figma|UI/UX Design': 88,
-    'Figma|Node.js': 96,
-    'Figma|SQL': 90,
-    'Python|UI/UX Design': 92,
-    'Python|Node.js': 93,
-    'Python|SQL': 95,
-  };
-
-  if (isMeera) {
-    return {
-      name: 'Meera Nair',
-      department: 'B.Sc CS',
-      semester: 'Sem 5',
-      availability: 'Tue / Thu',
-      avatarUrl: 'https://api.dicebear.com/9.x/notionists/svg?seed=Meera',
-      matchScore: scoreMap[`${offered}|${wanted}`] ?? 94,
-    };
-  }
-
-  return {
-    name: 'Arjun Menon',
-    department: 'BCA',
-    semester: 'Sem 6',
-    availability: 'Evenings',
-    avatarUrl: 'https://api.dicebear.com/9.x/notionists/svg?seed=Arjun',
-    matchScore: scoreMap[`${offered}|${wanted}`] ?? 92,
-  };
-}
 
 const SKILL_CATEGORIES = [
   'All',
@@ -122,9 +64,6 @@ export function LandingPage() {
     'SkillSwap — Peer-to-Peer Campus Skill Exchange',
     'Exchange practical skills with classmates, one session at a time. Match with verified campus peers, pass quick skill checks, and collaborate via real-time chat and video.'
   );
-  const [offeredSkill, setOfferedSkill] = useState<OfferSkill>('React');
-  const [wantedSkill, setWantedSkill] = useState<WantSkill>('UI/UX Design');
-  const [requestSent, setRequestSent] = useState(false);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -137,22 +76,9 @@ export function LandingPage() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const heroCardReveal = useScrollReveal();
   const stepsReveal = useScrollReveal();
   const comparisonReveal = useScrollReveal();
   const footerCtaReveal = useScrollReveal();
-
-  const matchedPeer = getSimulatedPeer(offeredSkill, wantedSkill);
-
-  const handleSelectOffered = (skill: OfferSkill) => {
-    setOfferedSkill(skill);
-    setRequestSent(false);
-  };
-
-  const handleSelectWanted = (skill: WantSkill) => {
-    setWantedSkill(skill);
-    setRequestSent(false);
-  };
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#F5F4F0] text-[#4A544F] flex flex-col">
@@ -192,7 +118,7 @@ export function LandingPage() {
               to="/register"
               className="btn-primary bg-[#16302B] hover:bg-[#0F221E] text-white text-sm px-3.5 sm:px-4 py-2 whitespace-nowrap"
             >
-              Sign up <ArrowUpRight className="w-4 h-4" />
+              Sign up
             </Link>
           </div>
         </div>
@@ -201,7 +127,7 @@ export function LandingPage() {
       {/* Editorial Hero */}
       <main>
       <section className="px-4 sm:px-6 pt-4 pb-10 sm:pb-12 bg-[#F5F4F0]">
-        <div className="max-w-6xl mx-auto bg-[#3D5245] rounded-2xl border border-[#264D45]/40 relative overflow-hidden px-4 py-8 sm:px-10 sm:py-12 lg:px-12 lg:py-16">
+        <div className="max-w-6xl mx-auto bg-[#3D5245] rounded-2xl border border-[#264D45]/40 relative overflow-hidden px-4 pt-8 pb-10 sm:px-10 sm:pt-12 sm:pb-12 lg:px-12 lg:py-12">
           {/* Subtle architectural grid overlay */}
           <div
             className="pointer-events-none absolute inset-0 opacity-20"
@@ -212,11 +138,31 @@ export function LandingPage() {
             }}
           />
 
-          <div className="relative grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="relative grid lg:grid-cols-12 gap-8 items-end">
             {/* Left column */}
-            <div className="lg:col-span-6 w-full max-w-full min-w-0 text-left">
+            <div className="lg:col-span-6 w-full max-w-full min-w-0 text-left lg:pb-4">
               <h1 className="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.025em] leading-[1.1] text-white mb-5">
-                Exchange practical skills with classmates, one session at a time.
+                Exchange practical skills with classmates,{' '}
+                <span className="relative inline-block whitespace-nowrap">
+                  one session
+                  <svg
+                    viewBox="0 0 180 12"
+                    fill="none"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    className="absolute -bottom-1.5 left-0 w-full h-3 pointer-events-none"
+                  >
+                    <path
+                      d="M3 8.5C48 3.5 128 3 177 8"
+                      stroke="#D97736"
+                      strokeWidth="4.5"
+                      strokeLinecap="round"
+                      pathLength={300}
+                      className="animate-draw-underline"
+                    />
+                  </svg>
+                </span>{' '}
+                <span className="whitespace-nowrap">at a time.</span>
               </h1>
 
               <p className="text-base sm:text-lg text-[#EBF2EF] leading-relaxed mb-8 max-w-xl">
@@ -230,7 +176,7 @@ export function LandingPage() {
                   to="/register"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-semibold text-sm bg-white hover:bg-[#F5F4F0] text-[#14231D] shadow-sm transition-all duration-150"
                 >
-                  Start your first swap <ArrowUpRight className="w-4 h-4" />
+                  Start your first swap
                 </Link>
                 <Link
                   to="/login"
@@ -262,165 +208,14 @@ export function LandingPage() {
               </div>
             </div>
 
-            {/* Right column: Mutual Skill-Swap Simulator */}
-            <div
-              ref={heroCardReveal.ref}
-              className={`lg:col-span-6 w-full max-w-full min-w-0 transition-all duration-500 ease-out ${
-                heroCardReveal.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-              }`}
-            >
-              <div className="bg-white border border-[#E5E4DF] rounded-2xl p-4 sm:p-6 shadow-dropdown w-full max-w-full">
-                {/* Interactive Skill Selector Header */}
-                <div className="pb-3 sm:pb-4 border-b border-[#E5E4DF]">
-                  <div className="flex flex-wrap items-center justify-between gap-2 sm:mb-3">
-                    <h2 className="font-heading text-sm font-semibold text-[#14231D]">
-                      See who you match with
-                    </h2>
-                    <span className="text-[11px] font-medium text-[#16302B] bg-[#EBF2EF] border border-[#C2D6CE] px-2.5 py-0.5 rounded-full whitespace-nowrap">
-                      Live matching
-                    </span>
-                  </div>
-
-                  <div className="hidden sm:flex flex-col sm:flex-row sm:items-stretch gap-2.5">
-                    {/* I can teach */}
-                    <div className="flex-1 bg-[#F5F4F0] border border-[#E5E4DF] rounded-xl p-2.5 flex flex-col justify-between">
-                      <span className="text-xs font-medium text-[#757D78] block mb-1.5 px-1">
-                        I can teach
-                      </span>
-                      <div className="flex items-center gap-1 flex-wrap sm:flex-nowrap">
-                        {OFFER_SKILLS.map((skill) => (
-                          <button
-                            key={skill}
-                            type="button"
-                            onClick={() => handleSelectOffered(skill)}
-                            className={`px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
-                              offeredSkill === skill
-                                ? 'bg-[#16302B] text-white'
-                                : 'bg-white text-[#4A544F] border border-[#E5E4DF] hover:border-[#8FB3A6] hover:text-[#14231D]'
-                            }`}
-                          >
-                            {skill}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Center Swap Icon */}
-                    <div className="flex items-center justify-center">
-                      <div className="w-8 h-8 rounded-full bg-[#16302B] text-white flex items-center justify-center shadow-sm shrink-0">
-                        <ArrowLeftRight className="w-4 h-4" />
-                      </div>
-                    </div>
-
-                    {/* I want to learn */}
-                    <div className="flex-1 bg-[#F5F4F0] border border-[#E5E4DF] rounded-xl p-2.5 flex flex-col justify-between">
-                      <span className="text-xs font-medium text-[#757D78] block mb-1.5 px-1">
-                        I want to learn
-                      </span>
-                      <div className="flex items-center gap-1 flex-wrap sm:flex-nowrap">
-                        {WANT_SKILLS.map((skill) => (
-                          <button
-                            key={skill}
-                            type="button"
-                            onClick={() => handleSelectWanted(skill)}
-                            className={`px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
-                              wantedSkill === skill
-                                ? 'bg-[#16302B] text-white'
-                                : 'bg-white text-[#4A544F] border border-[#E5E4DF] hover:border-[#8FB3A6] hover:text-[#14231D]'
-                            }`}
-                          >
-                            {skill}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Centerpiece Bidirectional Match Card */}
-                <div className="mt-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2.5">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="relative w-11 h-11 rounded-full bg-[#F5F4F0] border border-[#E5E4DF] shrink-0">
-                        <img
-                          src={matchedPeer.avatarUrl}
-                          alt={`${matchedPeer.name}, ${matchedPeer.department} ${matchedPeer.semester} student avatar`}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full rounded-full object-cover"
-                        />
-                        <span
-                          aria-hidden="true"
-                          className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#28A745] ring-2 ring-white"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#14231D] truncate">
-                          {matchedPeer.name}
-                        </p>
-                        <p className="font-mono text-xs text-[#757D78] truncate">
-                          {matchedPeer.department} · {matchedPeer.semester} · {matchedPeer.availability}
-                        </p>
-                      </div>
-                    </div>
-
-                    <span className="font-mono tabular-nums bg-[#E3FCEF] text-[#145523] border border-[#A5E6C3] text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap shrink-0 shadow-sm">
-                      {matchedPeer.matchScore}% Mutual Match
-                    </span>
-                  </div>
-
-                  {/* Two-Way Exchange Bridge */}
-                  <div className="mt-4 bg-[#F5F4F0] rounded-xl p-3 sm:p-4 border border-[#E5E4DF]">
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] sm:text-xs">
-                      <span className="text-[#757D78] font-medium">You teach</span>
-                      <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#757D78] shrink-0" />
-                      <span className="bg-[#EBF2EF] text-[#16302B] border border-[#C2D6CE] font-semibold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full">
-                        {offeredSkill}
-                      </span>
-                      <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#757D78] shrink-0" />
-                      <span className="text-[#4A544F] font-medium">Peer learns</span>
-                    </div>
-
-                    <div className="relative my-3 flex items-center">
-                      <div className="w-full border-t border-[#E5E4DF]" />
-                      <div className="absolute left-1/2 -translate-x-1/2 bg-white border border-[#E5E4DF] rounded-full p-1 text-[#16302B]">
-                        <ArrowLeftRight className="w-3 h-3" />
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] sm:text-xs">
-                      <span className="text-[#757D78] font-medium">Peer teaches</span>
-                      <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#757D78] shrink-0" />
-                      <span className="inline-flex items-center gap-1 bg-[#E3FCEF] text-[#145523] border border-[#A5E6C3] font-semibold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full">
-                        {wantedSkill}
-                        <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#28A745]" />
-                        <span className="text-[10px] font-medium">Verified</span>
-                      </span>
-                      <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#757D78] shrink-0" />
-                      <span className="text-[#4A544F] font-medium">You learn</span>
-                    </div>
-                  </div>
-
-                  {/* Bottom Action Row */}
-                  <div className="mt-4">
-                    {!requestSent ? (
-                      <button
-                        type="button"
-                        onClick={() => setRequestSent(true)}
-                        className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-[#16302B] hover:bg-[#0F221E] text-white transition-colors duration-150"
-                      >
-                        Send swap request <ArrowUpRight className="w-4 h-4" />
-                      </button>
-                    ) : (
-                      <Link
-                        to="/register"
-                        className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-[#EBF2EF] hover:bg-[#C2D6CE]/40 text-[#16302B] border border-[#C2D6CE] transition-colors duration-150"
-                      >
-                        Request queued ✓ — Create account to open chat →
-                      </Link>
-                    )}
-                  </div>
-                </div>
+            {/* Right column: Stripe/Raycast-style cropped workspace preview */}
+            <div className="lg:col-span-6 w-full max-w-full min-w-0">
+              <div className="relative max-h-[260px] sm:max-h-[320px] lg:max-h-none rounded-t-xl lg:rounded-t-none lg:rounded-tl-2xl -mb-10 sm:-mb-12 lg:-mr-16 lg:-mb-12 lg:translate-y-4 border-t border-x lg:border-r-0 lg:border-l border-white/15 shadow-[0_-16px_48px_rgba(0,0,0,0.28)] overflow-hidden animate-[heroCardEnter_450ms_cubic-bezier(0.16,1,0.3,1)_both]">
+                <HeroWorkspacePreview />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#16302B]/30 to-transparent"
+                />
               </div>
             </div>
           </div>

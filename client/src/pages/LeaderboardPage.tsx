@@ -71,7 +71,9 @@ export function LeaderboardPage() {
                       <img
                         src={podiumUsers[1].avatar}
                         alt={podiumUsers[1].name}
-                        className="w-16 h-16 avatar ring-2 ring-neutral-100"
+                        loading="lazy"
+                        decoding="async"
+                        className="w-16 h-16 avatar ring-neutral-100 ring-2"
                       />
                       <span className="absolute -bottom-1 -right-1 px-2 min-w-[24px] h-5 rounded-full font-mono tabular-nums bg-neutral-75 text-neutral-500 text-xs font-semibold flex items-center justify-center border border-white">
                         #2
@@ -108,6 +110,8 @@ export function LeaderboardPage() {
                       <img
                         src={podiumUsers[0].avatar}
                         alt={podiumUsers[0].name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-16 h-16 avatar ring-2 ring-[#C2D6CE]"
                       />
                     </div>
@@ -139,6 +143,8 @@ export function LeaderboardPage() {
                       <img
                         src={podiumUsers[2].avatar}
                         alt={podiumUsers[2].name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-14 h-14 avatar ring-2 ring-warning-100"
                       />
                       <span className="absolute -bottom-1 -right-1 px-2 min-w-[24px] h-5 rounded-full font-mono tabular-nums bg-warning-100 text-warning-500 text-xs font-semibold flex items-center justify-center border border-white">
@@ -190,7 +196,13 @@ export function LeaderboardPage() {
                           #{rank}
                         </span>
                         <Link to={`/profile/${user._id}`} className="shrink-0">
-                          <img src={user.avatar} alt={user.name} className="w-10 h-10 avatar" />
+                          <img
+                            src={user.avatar}
+                            alt={user.name}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-10 h-10 avatar"
+                          />
                         </Link>
                         <div className="min-w-0">
                           <Link

@@ -263,9 +263,42 @@
   to { transform: translateX(0); opacity: 1; }
 }
 
+@keyframes drawUnderline {
+  from { stroke-dashoffset: 300; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes heroCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes matchSwapIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .animate-fade-in { animation: fadeIn 0.2s ease-out both; }
 .animate-slide-up { animation: slideUp 0.25s ease-out both; }
 .animate-slide-in { animation: slideIn 0.2s ease-out both; }
+.animate-match-swap { animation: matchSwapIn 200ms ease-out both; }
+.animate-draw-underline {
+  stroke-dasharray: 300;
+  stroke-dashoffset: 300;
+  animation: drawUnderline 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
 
 /* ─── Dark Forest Syntax Highlighting (highlight.js) ─── */
 .hljs {
@@ -334,5 +367,13 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .animate-match-swap,
+  .animate-draw-underline,
+  [class*="animate-[heroCardEnter"] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

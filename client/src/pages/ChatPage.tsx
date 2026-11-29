@@ -87,6 +87,11 @@ const CodeBlockCard = memo(function CodeBlockCard({
   code: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => {
+    return () => clearTimeout(copyTimerRef.current);
+  }, []);
 
   const { detectedLanguage, highlightedHtml } = useMemo(() => {
     const explicitLang = language?.trim().toLowerCase();
@@ -121,7 +126,8 @@ const CodeBlockCard = memo(function CodeBlockCard({
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error('Failed to copy code');
     }
@@ -250,11 +256,25 @@ export function ChatPage() {
     myAnswer?: number;
   }>({ status: 'idle' });
   const challengeTimerRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const challengeEndTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // Jitsi Video Call embed logic
   useEffect(() => {
     if (showVideoCall && conversationId && user) {
-      // @ts-ignore
+      const JitsiAPI = (
+        window as unknown as {
+          JitsiMeetExternalAPI?: new (domain: string, options: Record<string, unknown>) => {
+            dispose: () => void;
+          };
+        }
+      ).JitsiMeetExternalAPI;
+
+      if (!JitsiAPI) {
+        toast.error('Video service failed to load. Please refresh and try again.');
+        setShowVideoCall(false);
+        return;
+      }
+
       const domain = 'meet.jit.si';
       const options = {
         roomName: `SkillSwap-${conversationId}`,
@@ -273,8 +293,7 @@ export function ChatPage() {
           startWithVideoMuted: true,
         },
       };
-      // @ts-ignore
-      const api = new window.JitsiMeetExternalAPI(domain, options);
+      const api = new JitsiAPI(domain, options);
 
       return () => {
         api.dispose();
@@ -283,7 +302,12 @@ export function ChatPage() {
   }, [showVideoCall, conversationId, user]);
 
   // Load initial messages
-  const { data: convData, isLoading: loadingConv } = useQuery({
+  const {
+    data: convData,
+    isLoading: loadingConv,
+    isError: errorConv,
+    refetch: refetchConv,
+  } = useQuery({
     queryKey: ['conversation', conversationId],
     queryFn: () => conversationsApi.getMessages(conversationId!, { limit: 50 }),
     enabled: !!conversationId,
@@ -437,13 +461,15 @@ export function ChatPage() {
         status: 'finished',
         scores: data.scores,
       }));
-      setTimeout(() => setChallengeState({ status: 'idle' }), 5000);
+      clearTimeout(challengeEndTimerRef.current);
+      challengeEndTimerRef.current = setTimeout(() => setChallengeState({ status: 'idle' }), 5000);
     },
   });
 
   useEffect(() => {
     return () => {
       if (challengeTimerRef.current) clearInterval(challengeTimerRef.current);
+      clearTimeout(challengeEndTimerRef.current);
     };
   }, []);
 
@@ -613,6 +639,27 @@ export function ChatPage() {
     );
   }
 
+  if (errorConv) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full px-4 text-center bg-neutral-50">
+        <p className="font-heading text-base font-semibold text-[#14231D]">
+          Unable to load conversation
+        </p>
+        <p className="text-sm text-[#757D78] mt-1">
+          Please check your connection and try again.
+        </p>
+        <div className="flex items-center gap-3 mt-4">
+          <button type="button" onClick={() => void refetchConv()} className="btn-primary text-xs">
+            Retry
+          </button>
+          <Link to="/chats" className="btn-secondary text-xs">
+            Back to messages
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col h-full min-h-0 bg-neutral-50">
       {/* Chat header */}
@@ -630,6 +677,8 @@ export function ChatPage() {
             <img
               src={otherParticipant.avatar}
               alt={otherParticipant.name}
+              loading="lazy"
+              decoding="async"
               className="w-9 h-9 avatar"
             />
           ) : (
@@ -945,11 +994,15 @@ export function ChatPage() {
                       {msg.type === 'challenge' && <Gamepad2 className="w-4 h-4 text-[#16302B]" />}
                       <span
                         dangerouslySetInnerHTML={{
-                          __html: msg.content.replace(/<@([a-f\d]{24})>/g, (_, id) =>
-                            String(id) === String(user?.id)
-                              ? '<strong>You</strong>'
-                              : '<strong>Opponent</strong>'
-                          ),
+                          __html: msg.content
+                            .replace(/&/g, '&amp;')
+                            .replace(/</g, '&lt;')
+                            .replace(/>/g, '&gt;')
+                            .replace(/&lt;@([a-f\d]{24})&gt;/g, (_, id) =>
+                              String(id) === String(user?.id)
+                                ? '<strong>You</strong>'
+                                : '<strong>Opponent</strong>'
+                            ),
                         }}
                       />
                     </div>
@@ -957,14 +1010,14 @@ export function ChatPage() {
                 );
               }
 
-              const senderId = msg.sender._id || (msg.sender as any).id;
-              const myId = user?.id || (user as any)?._id;
+              const senderId = msg.sender?._id || (msg.sender as { id?: string } | undefined)?.id;
+              const myId = user?.id || (user as unknown as { _id?: string } | null)?._id;
               const isMine = String(senderId) === String(myId);
               const showAvatar =
                 !isMine &&
                 (i === 0 ||
-                  (messages[i - 1]?.sender._id || (messages[i - 1]?.sender as any)?.id) !==
-                    senderId ||
+                  (messages[i - 1]?.sender?._id ||
+                    (messages[i - 1]?.sender as { id?: string } | undefined)?.id) !== senderId ||
                   messages[i - 1]?.type === 'system' ||
                   messages[i - 1]?.type === 'challenge');
 
@@ -989,15 +1042,17 @@ export function ChatPage() {
                   {!isMine && (
                     <div className="w-7 h-7 flex-shrink-0 mb-1">
                       {showAvatar &&
-                        (msg.sender.avatar ? (
+                        (msg.sender?.avatar ? (
                           <img
                             src={msg.sender.avatar}
-                            alt={msg.sender.name}
+                            alt={msg.sender?.name ?? 'User'}
+                            loading="lazy"
+                            decoding="async"
                             className="w-7 h-7 avatar"
                           />
                         ) : (
                           <div className="w-7 h-7 rounded-full bg-[#16302B] text-white flex items-center justify-center text-xs font-bold">
-                            {msg.sender.name[0]}
+                            {msg.sender?.name?.[0] ?? '?'}
                           </div>
                         ))}
                     </div>
