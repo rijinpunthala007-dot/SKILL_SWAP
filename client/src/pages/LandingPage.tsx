@@ -811,8 +811,16 @@ export function LandingPage() {
               </Link>
             </nav>
 
-            <p className="text-xs text-[#D0CFC8]">
-              © {new Date().getFullYear()} SkillSwap · Student Peer Skill Exchange
+            <p className="text-xs text-[#D0CFC8] text-center sm:text-right">
+              © {new Date().getFullYear()} SkillSwap · Designed &amp; developed by{' '}
+              <a
+                href="https://github.com/rijinpunthala007-dot"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-white underline underline-offset-4 decoration-[#D97736] hover:text-[#F5F4F0] transition-colors duration-150"
+              >
+                RJ
+              </a>
             </p>
           </div>
         </div>
