@@ -1,10 +1,14 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Check, Search, Award, Plus } from 'lucide-react';
 import { SkillSwapLogo } from '../components/SkillSwapLogo';
 import { HeroWorkspacePreview } from '../components/HeroWorkspacePreview';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+
+const DemoVideoModal = lazy(() =>
+  import('../components/DemoVideoModal').then((m) => ({ default: m.DemoVideoModal }))
+);
 
 const SKILL_CATEGORIES = [
   'All',
@@ -66,6 +70,7 @@ export function LandingPage() {
   );
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -174,16 +179,33 @@ export function LandingPage() {
               <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                 <Link
                   to="/register"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-semibold text-sm bg-white hover:bg-[#F5F4F0] text-[#14231D] shadow-sm transition-all duration-150"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-semibold text-sm bg-white hover:bg-[#F5F4F0] text-[#14231D] shadow-sm active:scale-[0.985] transition-all duration-150 shrink-0"
                 >
                   Start your first swap
                 </Link>
-                <Link
-                  to="/login"
-                  className="text-sm font-medium text-[#EBF2EF] hover:text-white transition-colors duration-150"
-                >
-                  Already registered? Sign in
-                </Link>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                  <Link
+                    to="/login"
+                    className="text-sm font-medium text-[#EBF2EF] hover:text-white transition-colors duration-150"
+                  >
+                    Already registered? Sign in
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setDemoOpen(true)}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#F5F4F0]/90 hover:text-white transition-colors cursor-pointer"
+                  >
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="currentColor"
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 fill-current shrink-0"
+                    >
+                      <path d="M4 2.75a.75.75 0 0 1 1.14-.64l8.5 5.25a.75.75 0 0 1 0 1.28l-8.5 5.25A.75.75 0 0 1 4 13.25V2.75Z" />
+                    </svg>
+                    <span>Watch 20s demo</span>
+                  </button>
+                </div>
               </div>
 
               <div className="mt-8 sm:mt-10 pt-6 border-t border-white/15 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-left max-w-lg">
@@ -833,6 +855,12 @@ export function LandingPage() {
           Peers grow together
         </div>
       </footer>
+
+      {demoOpen && (
+        <Suspense fallback={null}>
+          <DemoVideoModal isOpen={demoOpen} onClose={() => setDemoOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }
