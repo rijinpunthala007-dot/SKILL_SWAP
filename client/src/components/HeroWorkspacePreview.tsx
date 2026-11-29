@@ -33,7 +33,7 @@ export function HeroWorkspacePreview() {
           <span className="w-2 h-2 rounded-full bg-[#16302B]/20" />
         </div>
         <span className="font-mono text-[11px] text-[#757D78] truncate">
-          skilll-swaapp.vercel.app/chats
+          skiill-swaapp.vercel.app/chats
         </span>
         <div className="w-8" />
       </div>
